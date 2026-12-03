@@ -1,8 +1,14 @@
 {
-  "machine_id": "PUMP_04",
-  "sample_rate": 10000,
+  "machine_id": "XJTU_SY_COND1_LDK_UER204",
+  "sample_rate": 25600,
   "resonance_band": [2000, 4000],
   "persistence_threshold": 3,
-  "rpm": 1800,
-  "bearing_geom": {"n_rollers": 8, "roller_diameter": 10, "pitch_diameter": 40, "contact_angle": 0}
+  "sensor_clip_limit": 50.0,
+  "rpm": 2100,
+  "bearing_geom": {
+    "n_rollers": 8,
+    "roller_diameter": 7.92,
+    "pitch_diameter": 34.55,
+    "contact_angle": 0
+  }
 }

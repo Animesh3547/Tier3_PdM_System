@@ -1,110 +1,72 @@
-import os
+"""Bridge module connecting the Streamlit dashboard to the edge_pipeline."""
+
+from pathlib import Path
 import sys
-import json
+from typing import Any
+
 import numpy as np
 
-# Go from dashboard -> Tier3_PdM_System
-PROJECT_ROOT = os.path.dirname(
-    os.path.abspath(__file__)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+EDGE_PIPELINE_DIR = PROJECT_ROOT / "edge_pipeline"
+
+if str(EDGE_PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(EDGE_PIPELINE_DIR))
+
+from data_ingestion import inspect_file_sources, load_signals_from_files  # noqa: E402
+from kinematic_dsp import KinematicPhysicsEngine  # noqa: E402
+from pipeline_runner import (  # noqa: E402
+    FEATURE_NAMES,
+    compute_kinematic_frequencies,
+    load_baseline_meta,
+    load_config,
+    run_inference,
+    save_config,
+    train_baseline,
 )
 
-# Add edge_pipeline to imports
-EDGE_PIPELINE = os.path.join(
-    os.path.dirname(PROJECT_ROOT),
-    "edge_pipeline"
-)
 
-sys.path.append(EDGE_PIPELINE)
-
-from anomaly_funnel import ScadaAnomalyFunnel
-from kinematic_dsp import KinematicPhysicsEngine
-
-
-def load_config():
-    with open(
-        os.path.join(
-            EDGE_PIPELINE,
-            "config.json"
-        ),
-        "r"
-    ) as f:
-        return json.load(f)
-
-
-def generate_signal():
-    config = load_config()
-
-    fs = config["sample_rate"]
-
-    t = np.arange(fs) / fs
-
-    signal = (
-        2*np.sin(2*np.pi*30*t)
-        + np.sin(2*np.pi*60*t)
-        + 0.3*np.random.randn(fs)
-    )
-
-    return signal
-
-
-def get_fft_data():
-
-    config = load_config()
-
-    signal = generate_signal()
-
-    window = np.hanning(len(signal))
-    signal = signal * window
-
-    xf = np.fft.rfftfreq(
-        len(signal),
-        d=1/config["sample_rate"]
-    )
-
-    yf = np.abs(np.fft.rfft(signal))
-
-    return xf, yf
-
-
-def get_features():
-
-    config = load_config()
-
-    signal = generate_signal()
-
-    funnel = ScadaAnomalyFunnel(
-        sample_rate=config["sample_rate"],
-        rpm=config["rpm"]
-    )
-
-    return funnel.calculate_dsp_features(signal)
-
-def get_envelope_data():
-
-    config = load_config()
-
-    signal = generate_signal()
-
-    physics_engine = KinematicPhysicsEngine(
-        sample_rate=config["sample_rate"],
-        rpm=config["rpm"],
+def compute_snapshot_spectra(
+    signal: np.ndarray,
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """Compute raw FFT, Hilbert envelope spectrum, and kinematic flags for one signal."""
+    engine = KinematicPhysicsEngine(
+        sample_rate=int(config["sample_rate"]),
+        rpm=float(config["rpm"]),
         bearing_geometry=config["bearing_geom"],
-        resonance_band=config["resonance_band"]
+        resonance_band=config["resonance_band"],
     )
+    raw_xf, raw_yf = engine._raw_spectrum(signal)
+    env_xf, env_yf = engine._envelope_spectrum(signal)
+    fault_flags = engine.analyze_faults(signal)
 
-    xf, yf = physics_engine._envelope_spectrum(signal)
+    return {
+        "raw_xf": raw_xf,
+        "raw_yf": raw_yf,
+        "env_xf": env_xf,
+        "env_yf": env_yf,
+        "fault_flags": fault_flags,
+        "kinematics": {
+            "1X": float(engine.harmonic_1x),
+            "2X": float(engine.harmonic_2x),
+            "3X": float(engine.harmonic_3x),
+            "FTF": float(engine.ftf),
+            "BPFO": float(engine.bpfo),
+            "BPFI": float(engine.bpfi),
+            "BSF": float(engine.bsf),
+        },
+    }
 
-    return xf, yf
 
-def get_feature_vector():
-
-    config = load_config()
-
-    signal = generate_signal()
-
-    funnel = ScadaAnomalyFunnel(
-        sample_rate=config["sample_rate"],
-        rpm=config["rpm"]
-    )
-
-    return funnel.calculate_dsp_features(signal)
+__all__ = [
+    "FEATURE_NAMES",
+    "compute_kinematic_frequencies",
+    "compute_snapshot_spectra",
+    "inspect_file_sources",
+    "load_baseline_meta",
+    "load_config",
+    "load_signals_from_files",
+    "run_inference",
+    "save_config",
+    "train_baseline",
+]
