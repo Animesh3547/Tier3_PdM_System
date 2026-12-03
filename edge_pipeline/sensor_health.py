@@ -1,34 +1,41 @@
-# --- window-code-block: sensor_health.py ---
+"""Layer 1: Deterministic hardware & signal integrity validation gate."""
+
 import numpy as np
 
-class SensorHealthGate:
-    def __init__(self, min_rms=0.01, max_clip_limit=4.95):
-        """
-        DETERMINISTIC HARDWARE LAYER:
-        Validates the physical integrity of the sensor connection.
-        """
-        self.min_rms = min_rms
-        self.max_clip_limit = max_clip_limit
 
-    def validate_signal(self, raw_signal):
+class SensorHealthGate:
+    """Validates physical sensor signal integrity before downstream DSP or ML."""
+
+    def __init__(self, min_rms: float = 0.01, max_clip_limit: float = 4.95, min_std: float = 1e-6):
+        self.min_rms = float(min_rms)
+        self.max_clip_limit = float(max_clip_limit)
+        self.min_std = float(min_std)
+
+    def validate_signal(self, raw_signal: np.ndarray) -> tuple[bool, str]:
         """
-        Checks for dead signals, disconnected sensors, or short-circuit clipping.
-        Returns: tuple (is_valid: bool, error_reason: str)
+        Check for empty/NaN/Inf arrays, flatlines, dead sensors, or clipping overload.
+        Returns: (is_valid: bool, status_code: str)
         """
-        # Check 1: Dead Sensor or Unglued (Zero Energy)
-        rms = np.sqrt(np.mean(raw_signal**2))
+        arr = np.asarray(raw_signal, dtype=np.float64)
+
+        # Check 1: Empty or non-finite samples
+        if arr.size == 0 or not np.all(np.isfinite(arr)):
+            return False, "SENSOR_INVALID_OR_NAN"
+
+        # Check 2: Flatline / frozen ADC (checked before RMS/clipping so constant nonzero signals are caught)
+        if float(np.std(arr)) < self.min_std:
+            if float(np.sqrt(np.mean(arr**2))) < self.min_rms:
+                return False, "SENSOR_DEAD_OR_UNGLUED"
+            return False, "SENSOR_FLATLINE"
+
+        # Check 3: Dead sensor / disconnected cable (near-zero energy)
+        rms = float(np.sqrt(np.mean(arr**2)))
         if rms < self.min_rms:
             return False, "SENSOR_DEAD_OR_UNGLUED"
 
-        # Check 2: Short Circuit or Overload (Clipping)
-        clip_count = np.sum(np.abs(raw_signal) >= self.max_clip_limit)
-        if (clip_count / len(raw_signal)) > 0.05:
+        # Check 4: Overload / short-circuit clipping
+        clip_fraction = float(np.sum(np.abs(arr) >= self.max_clip_limit)) / arr.size
+        if clip_fraction > 0.05:
             return False, "SENSOR_CLIPPING"
 
-        # Check 3: Flatline (Frozen ADC or communication freeze)
-        if np.all(raw_signal == raw_signal[0]):
-            return False, "SENSOR_FLATLINE"
-
         return True, "SENSOR_HEALTHY"
-
-# ONE-LINE SUMMARY: The SensorHealthGate mathematically prevents dead hardware data from triggering false AI diagnostics.

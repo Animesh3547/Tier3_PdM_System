@@ -1,4 +1,4 @@
-"""Real-data pipeline runner bridging ingestion and existing edge_pipeline layers."""
+"""Real-data pipeline runner bridging ingestion and the upgraded grey-box edge_pipeline."""
 
 from datetime import datetime, timezone
 import json
@@ -16,7 +16,7 @@ from temporal_persistence_gate import AlarmPersistenceGate
 EDGE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = EDGE_DIR / "config.json"
 MODELS_DIR = EDGE_DIR / "models"
-MODEL_PATH = MODELS_DIR / "iforest_baseline.pkl"
+MODEL_PATH = MODELS_DIR / "pca_baseline.pkl"
 BASELINE_META_PATH = MODELS_DIR / "baseline_meta.json"
 
 FEATURE_NAMES = [
@@ -26,7 +26,7 @@ FEATURE_NAMES = [
     "Skewness",
     "1X Amp",
     "2X Amp",
-    "HF Energy",
+    "HF Band RMS",
 ]
 
 
@@ -65,7 +65,7 @@ def compute_kinematic_frequencies(config: dict[str, Any]) -> dict[str, float]:
 def _build_sensor_gate(config: dict[str, Any]) -> SensorHealthGate:
     """Construct SensorHealthGate using configured or default limits."""
     min_rms = float(config.get("sensor_min_rms", 0.01))
-    clip_limit = float(config.get("sensor_clip_limit", 4.95))
+    clip_limit = float(config.get("sensor_clip_limit", 50.0))
     return SensorHealthGate(min_rms=min_rms, max_clip_limit=clip_limit)
 
 
@@ -74,7 +74,8 @@ def train_baseline(
     config: dict[str, Any],
 ) -> dict[str, Any]:
     """
-    Validate healthy baseline signals, train IsolationForest, and persist baseline metadata.
+    Validate healthy baseline signals, fit PCA (T^2 & Q) model and kinematic
+    baseline band medians, and persist metadata.
     """
     if not named_signals:
         raise ValueError("No signals provided for baseline training.")
@@ -84,7 +85,14 @@ def train_baseline(
     funnel = ScadaAnomalyFunnel(
         sample_rate=int(config["sample_rate"]),
         rpm=float(config["rpm"]),
+        resonance_band=config["resonance_band"],
         model_path=str(MODEL_PATH),
+    )
+    physics_engine = KinematicPhysicsEngine(
+        sample_rate=int(config["sample_rate"]),
+        rpm=float(config["rpm"]),
+        bearing_geometry=config["bearing_geom"],
+        resonance_band=config["resonance_band"],
     )
 
     valid_signals: list[np.ndarray] = []
@@ -101,7 +109,8 @@ def train_baseline(
         reasons = ", ".join(f"{lbl}: {rsn}" for lbl, rsn in rejected[:5])
         raise ValueError(f"All training blocks failed SensorHealthGate ({reasons}).")
 
-    funnel.authorize_manual_training(valid_signals)
+    pca_summary = funnel.authorize_manual_training(valid_signals)
+    kin_medians = physics_engine.calibrate_baseline(valid_signals)
 
     feature_matrix = np.vstack([funnel.calculate_dsp_features(sig) for sig in valid_signals])
     baseline_mean = np.mean(feature_matrix, axis=0)
@@ -111,11 +120,16 @@ def train_baseline(
         "machine_id": config["machine_id"],
         "sample_rate": int(config["sample_rate"]),
         "rpm": float(config["rpm"]),
+        "resonance_band": list(config["resonance_band"]),
         "n_blocks": len(valid_signals),
         "rejected_blocks": [{"label": lbl, "reason": rsn} for lbl, rsn in rejected],
         "feature_names": FEATURE_NAMES,
         "baseline_mean": baseline_mean.tolist(),
         "baseline_std": baseline_std.tolist(),
+        "baseline_band_medians": kin_medians,
+        "pca_n_components": pca_summary["n_components"],
+        "t2_limit": pca_summary["t2_limit"],
+        "q_limit": pca_summary["q_limit"],
         "trained_at": datetime.now(timezone.utc).isoformat(),
     }
     with open(BASELINE_META_PATH, "w", encoding="utf-8") as f:
@@ -137,7 +151,7 @@ def run_inference(
     config: dict[str, Any],
 ) -> dict[str, Any]:
     """
-    Execute the full edge pipeline over an ordered sequence of real signal blocks.
+    Execute the upgraded 5-layer grey-box pipeline over an ordered sequence of real signal blocks.
     """
     if not named_signals:
         raise ValueError("No signals provided for inference.")
@@ -145,6 +159,7 @@ def run_inference(
     funnel = ScadaAnomalyFunnel(
         sample_rate=int(config["sample_rate"]),
         rpm=float(config["rpm"]),
+        resonance_band=config["resonance_band"],
         model_path=str(MODEL_PATH),
     )
     funnel.load_baseline()
@@ -152,8 +167,7 @@ def run_inference(
     baseline_meta = load_baseline_meta()
     if baseline_meta is None:
         raise RuntimeError(
-            "Baseline feature statistics (baseline_meta.json) not found. "
-            "Please train the healthy baseline first."
+            "Baseline metadata (baseline_meta.json) not found. Train the healthy baseline first."
         )
 
     baseline_mean = np.asarray(baseline_meta["baseline_mean"], dtype=np.float64)
@@ -163,7 +177,6 @@ def run_inference(
     window_size = max(5, threshold)
     persistence = AlarmPersistenceGate(window_size=window_size, trigger_threshold=threshold)
     health_tracker = PrognosticHealthTracker(history_capacity=max(50, len(named_signals)))
-    health_tracker.calibrate_baseline(baseline_mean)
 
     physics_engine = KinematicPhysicsEngine(
         sample_rate=int(config["sample_rate"]),
@@ -171,6 +184,8 @@ def run_inference(
         bearing_geometry=config["bearing_geom"],
         resonance_band=config["resonance_band"],
     )
+    if "baseline_band_medians" in baseline_meta:
+        physics_engine.baseline_band_medians = baseline_meta["baseline_band_medians"]
 
     records: list[dict[str, Any]] = []
     valid_signals: dict[int, np.ndarray] = {}
@@ -180,6 +195,7 @@ def run_inference(
         valid_signals[idx] = raw_signal
 
         if not is_valid:
+            persistence.reset()
             records.append(
                 {
                     "snapshot": idx,
@@ -187,21 +203,39 @@ def run_inference(
                     "sensor_valid": False,
                     "sensor_status": sensor_status,
                     "is_anomalous": False,
-                    "persistence_count": sum(persistence.state_queue),
+                    "persistence_count": 0,
                     "is_confirmed": False,
                     "health_score": None,
                     "trend_status": "SENSOR_ABORT",
+                    "t2": None,
+                    "t2_norm": None,
+                    "q": None,
+                    "q_norm": None,
+                    "composite_stat": None,
                     "fault_flags": {},
+                    "growth_ratios": {},
+                    "dominant_fault": "None",
                     "features": {name: np.nan for name in FEATURE_NAMES},
                     "pct_change": {name: np.nan for name in FEATURE_NAMES},
                 }
             )
             continue
 
-        is_anomalous, feat_vec = funnel.monitor_stream(raw_signal)
-        health_score, trend_status = health_tracker.update(feat_vec)
+        scored = funnel.score_frame(raw_signal)
+        feat_vec = scored["features"]
+        is_anomalous = scored["is_anomalous"]
+        health_score, trend_status = health_tracker.update_from_stat(scored["composite_stat"])
         is_confirmed = persistence.update_state(is_anomalous)
-        fault_flags = physics_engine.analyze_faults(raw_signal) if is_confirmed else {}
+
+        if is_confirmed:
+            kin_detail = physics_engine.analyze_faults_detailed(raw_signal)
+            fault_flags = kin_detail["fault_flags"]
+            growth_ratios = kin_detail["growth_ratios"]
+            dominant_fault = kin_detail["dominant_fault"]
+        else:
+            fault_flags = {}
+            growth_ratios = {}
+            dominant_fault = "None"
 
         features_dict = {name: float(val) for name, val in zip(FEATURE_NAMES, feat_vec)}
         pct_change = {}
@@ -220,7 +254,14 @@ def run_inference(
                 "is_confirmed": bool(is_confirmed),
                 "health_score": float(health_score),
                 "trend_status": trend_status,
+                "t2": round(scored["t2"], 3),
+                "t2_norm": round(scored["t2_norm"], 3),
+                "q": round(scored["q"], 3),
+                "q_norm": round(scored["q_norm"], 3),
+                "composite_stat": round(scored["composite_stat"], 3),
                 "fault_flags": fault_flags,
+                "growth_ratios": growth_ratios,
+                "dominant_fault": dominant_fault,
                 "features": features_dict,
                 "pct_change": pct_change,
             }

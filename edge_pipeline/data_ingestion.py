@@ -158,3 +158,18 @@ def load_files_from_directory(directory: str | Path) -> list[tuple[str, bytes]]:
     ]
     files.sort(key=lambda p: natural_sort_key(p.name))
     return [(p.name, p.read_bytes()) for p in files]
+
+
+def list_xjtu_sy_bearings(dataset_root: str | Path) -> dict[str, Path]:
+    """Discover available XJTU-SY bearing folders (e.g., Bearing1_1..Bearing1_5)."""
+    root = Path(dataset_root)
+    if not root.is_dir():
+        return {}
+    found: dict[str, Path] = {}
+    for cond_dir in sorted(root.iterdir()):
+        if not cond_dir.is_dir():
+            continue
+        for b_dir in sorted(cond_dir.iterdir(), key=lambda p: natural_sort_key(p.name)):
+            if b_dir.is_dir() and any(f.suffix.lower() == ".csv" for f in b_dir.iterdir()):
+                found[f"{cond_dir.name}/{b_dir.name}"] = b_dir
+    return found

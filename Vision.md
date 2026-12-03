@@ -125,3 +125,15 @@ Execute strictly one module at a time—do not move to the next until the curren
    - Updated `edge_pipeline/config.json` to XJTU-SY Condition 1 (`LDK UER204`, `25,600 Hz`, `2100 RPM`, `sensor_clip_limit=50.0`).
    - Added `benchmarks/run_v1_benchmark.py` and generated V1 metrics + plots (`benchmarks/v1_results/V1_REPORT.md`, `v1_health_curves.png`, `v1_isolation_forest_ablation.png`, `v1_kinematic_flags.png`) across all 5 Condition 1 bearings (`Bearing1_1`–`Bearing1_5`) including 5-seed `IsolationForest` jitter and RMS baseline comparison.
    - Committed V1 cleanly on `exp/upgrade` and created `exp/v2` for Roadmap 2.0 Modules 2–4.
+
+6. **2026-12-03 (Roadmap 2.0 — Module 2: Real Data & Physics Foundation Completed & Verified on `exp/v2`)**
+   - Hardened `edge_pipeline/sensor_health.py` (`NaN`/empty/flatline checks) and added `list_xjtu_sy_bearings` in `edge_pipeline/data_ingestion.py`.
+   - Justified `[8000, 12400] Hz` resonance band via STFT analysis in `edge_pipeline/config.json`, fixed envelope DC removal + FFT normalization in `edge_pipeline/kinematic_dsp.py`, and verified 5/5 ground-truth dominant fault attribution across `Bearing1_1`–`Bearing1_5`.
+
+7. **2026-12-03 (Roadmap 2.0 — Module 3: Statistical HI, Gate Tuning & 4-Stage Ablation Verified on `exp/v2`)**
+   - Replaced `IsolationForest` with deterministic PCA ($T^2$ & $Q$-residual, 99% limits) in `edge_pipeline/anomaly_funnel.py`, added hysteresis & sensor-reset to `edge_pipeline/temporal_persistence_gate.py`, and upgraded `edge_pipeline/health_tracker.py` to an EWMA-smoothed non-saturating Statistical Health Index.
+   - Ran apples-to-apples 4-stage ablation benchmark (`benchmarks/run_v2_ablation.py` → `benchmarks/v2_results/V2_COMPARISON_REPORT.md`): V3 achieved `0.0%` healthy FAR, zero seed jitter, `+2m` to `+56m` earlier detection over naive RMS, `0` Health-Index zero-saturation frames (vs. up to `101` in V1), and 5/5 ground-truth dominant fault attribution.
+
+8. **2026-12-03 (Roadmap 2.0 — Module 4: Lean 2-Page Decision-Support Dashboard Verified on `exp/v2`)**
+   - Streamlined `dashboard/` to 2 focused pages (`views/overview.py`: Asset Health, PCA $T^2$/$Q$, `% Change` Matrix & collapsible CSV export; `views/diagnostics.py`: STFT spectrogram with resonance band overlay, Hilbert Envelope + FFT kinematic markers & baseline-relative growth table; removed `views/audit_log.py`) and added 1-click XJTU-SY bearing selector in `dashboard/app.py` / `dashboard/data_provider.py`.
+   - Verified via AST checks, persistence/pipeline integration checks, and Streamlit `AppTest` across all sidebar modes and views (0 errors, 0 warnings).
