@@ -1,28 +1,36 @@
-# 15-Bearing Condition Monitoring & Fault Attribution Evaluation (`Tier3_PdM_System`)
+# BEAM: Deterministic Five-Stage Bearing Condition Monitoring and Causal Fault Attribution
 
-**Author:** Animesh · **Affiliation:** B.Tech. Mechanical Engineering, Indian Institute of Information Technology, Design and Manufacturing (IIITDM) Kurnool  
-**Contact:** [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com) · **Date:** `2026-12-12`  
-**Repository:** [https://github.com/Animesh3547/Tier3_PdM_System](https://github.com/Animesh3547/Tier3_PdM_System) (Branch: `exp/PCA`)  
-**Evaluation Scope:** XJTU-SY Rolling Element Bearing Accelerated Life Dataset (`9,216` `1.28 s` snapshots across `15` bearings and `3` speed/load regimes) · **Hardware Target:** Single-Core CPU (`20.26 ms/frame` mean Causal Auto-Band inference)
+<p align="center">
+  <strong>Animesh</strong><br>
+  Department of Mechanical Engineering<br>
+  Indian Institute of Information Technology Design and Manufacturing (IIITDM) Kurnool<br>
+  Kurnool, Andhra Pradesh, India<br>
+  <a href="mailto:asofficial3547@gmail.com">asofficial3547@gmail.com</a> · <a href="https://github.com/Animesh3547/Tier3_PdM_System">github.com/Animesh3547/Tier3_PdM_System</a>
+</p>
 
 ---
 
-## 1. Executive Summary & Scope Boundaries
+*Abstract*—Small-sample deep-learning classifiers fail under cross-dataset domain shift on rolling-element bearings, while fixed broadband root-mean-square ($\mu + 3\sigma$) thresholds miss early spectral modulation and offline carrier-band presets introduce look-ahead leakage. This report evaluates **BEAM**, a deterministic five-stage monitoring and fault-attribution pipeline combining hardware integrity screening, regularized 7D Principal Component Analysis (PCA) Hotelling's $T^2$ and Jackson–Mudholkar $Q$-residual control charts calibrated on initial healthy baselines, a 3-of-5 persistence gate, causal Hilbert-envelope kinematic attribution, and an uncalibrated exponentially weighted moving-average (EWMA) Health Indicator (HI). Evaluated across all **15 XJTU-SY run-to-failure bearings (`9,216` `1.28 s` snapshots, Conditions 1–3)**, BEAM triggered confirmed alarms **29 to 2,073 min** before end-of-life (EOL), yielding an overall median lead gain of **+32.0 min** over broadband RMS (**+18.5 min** excluding three early `1X/2X` drift runs; **-3 to +2 min** on rapid fractures). Switching from offline presets to **Causal Auto-Band** mode (`band_mode="causal_auto"`) preserved **12 / 15** exact late dominant-fault matches (`0 / 15` complete misses, **0.00 min** median lead delta) at **20.26 ms/frame** single-core CPU inference and `0 / 9,216` zero-clipped HI frames (`Bearing3_5` ending at **43.6% HI at EOL** confirms uncalibrated RUL boundaries). In-sample calibration false alarm rate (FAR) was **0.0%** on **14 / 15** runs (`3.16%` retrospective and `1.84%` Causal Auto-Band on `Bearing3_1`), whereas within-condition cross-bearing out-of-sample FAR reached **88.1%–99.2%**, mandating per-asset commissioning calibration.
 
-Across all **15 XJTU-SY run-to-failure bearings (`9,216` snapshots, Conditions 1–3)**, pairing standardized 7D signal descriptors with PCA ($T^2$ and $Q$-residual) control charts and a 3-of-5 persistence filter (`Tier3_PdM_System`, or `PCA + Persistence`) delivered confirmed alarms **29 to 2,073 minutes before end-of-life (EOL)**. Relative to a broadband RMS threshold ($\mu + 3\sigma$), the horizontal-axis PCA pipeline yielded an overall median lead gain of **+32.0 min** (IQR `203.5 min`, full range **-3 to +1,877 min**; **+7 to +1,877 min** across positive-gain runs) and matched or lagged RMS by **-3 to +2 min** on rapid fractures (`Bearing2_4`, `Bearing2_5`, `Bearing1_2`). Because thousand-minute triggers on `Bearing3_1`, `Bearing3_4`, and `Bearing2_1` reflect **early multivariate operating-state drift** (for example, `Bearing3_1` tripped at `#465` with `125` persistence dropouts, `1,928 min` before localized `BPFO` emerged at `#2393`) rather than immediate localized spalling, excluding those 3 drift-onset runs gives a **+18.5 min median lead gain** (IQR `36.75 min`, range **-3 to +236 min**).
-
-Switching from offline per-condition carrier presets to **Causal Auto-Band** mode (`band_mode="causal_auto"`, eliminating carrier-band look-ahead) maintained **12 / 15** exact dominant-fault matches (`12 / 15` retrospective vs. `12 / 15` Causal Auto-Band; `0 / 15` complete misses), with **0.00 min median lead-time delta** (`-4.53 min` mean, `[-53, +8] min` range). By construction, the strictly positive power-law Health Indicator (HI) prevented the early `0.0%` floor-clipping observed in the Legacy L2 Baseline (`189 / 616` Condition 1 frames vs. `0 / 9,216` frames; median Spearman $\rho = -0.934$), though `Bearing3_5` terminating at **43.6% HI at catastrophic EOL** confirms that the `-0.35` exponent remains empirically uncalibrated. In-sample calibration False Alarm Rate (FAR) was **0.0%** on **14 / 15** bearings (`3.16%` retrospective and `1.84%` Causal Auto-Band on `Bearing3_1`), whereas within-condition cross-bearing out-of-sample FAR reached **88.1%–99.2%**, making per-asset calibration mandatory.
+*Index Terms*—Condition monitoring, rolling-element bearings, multivariate control charts, PCA, Hilbert envelope demodulation, fault attribution, XJTU-SY.
 
 > **Scope Boundary — Anomaly Detection & Attribution, Not Prognostic RUL:** This pipeline implements deterministic statistical control charts ($T^2/Q$), analytical Hilbert-envelope kinematic attribution, and an uncalibrated empirical Health Indicator (HI). It does **not** solve physical crack-propagation equations or estimate Remaining Useful Life (RUL) or calibrated failure probabilities.
+
+## I. Introduction
+
+An earlier prototype trained a CNN on 70 spectrogram images and achieved high apparent accuracy, yet suffered severe small-sample overfitting and failed under cross-dataset shift onto NASA IMS bearings. Meanwhile, broadband RMS ($\mu + 3\sigma$) thresholds remained blind to early high-frequency cage and modulation instabilities, and offline resonance presets tailored per condition relied on full-run spectral growth statistics. **BEAM** replaces stochastic black-box classifiers and retrospective tuning with per-asset deterministic statistical process control and analytical kinematic signal processing:
+
+- **Small-$n$ Regularized PCA Control Charts:** Caps retained components at $k = \max(1, \min(k_{90\%}, p - 1, \lfloor n/3 \rfloor))$ with eigenvalue floors and Hotelling finite-sample $F$-limits, eliminating the `5–18 min` 5-seed onset jitter and shallow-tree saturation observed in `IsolationForest` on `8–24` frame baselines.
+- **Causal Auto-Band Selection Without Carrier Look-Ahead:** Monitors a universal `[2000, 12400] Hz` Stage 2 band and dynamically picks Stage 4 carrier windows (`[2–6]`, `[4–8]`, or `[8–12.4] kHz`) strictly against initial healthy baseline medians.
+- **Disjoint Kinematic Attribution & Exact Feature Decomposition:** Applies Complete Decomposition Contribution (CDC) for $T^2$ and squared residuals $e_j^2$ for $Q$ (`< 5e-13` sum error) alongside slip-guarded narrow-band Hilbert demodulation across `FTF`, `BPFO`, `BPFI±1X`, and `BSF`.
+- **15-Bearing Empirical Audit & Failure-Mode Characterization:** Benchmarks all `15` XJTU-SY runs (`9,216` frames), explicitly separating early `1X/2X` rotor-dynamic drift (`Bearing3_1`, `3_4`, `2_1`) from localized bearing-tone emergence and documenting cross-asset calibration limits (`88.1%–99.2%` OOS FAR).
 
 ![Representative Bearing Lifecycles](images/lifecycle_representative.png)
 *Figure 1: Representative lifecycle trajectories (`Bearing1_4` Cage, `Bearing2_5` Outer Race, `Bearing3_1` Outer Race) contrasting raw broadband RMS (right axis) against log-scaled normalized $T^2$ and $Q$-residual curves, 99% control limits, and first `PCA + Persistence` alarm markers. Top panel (`Bearing1_4`) caps the log axis at $3\times 10^3$ to keep the `#32` threshold crossing legible while annotating the off-scale `#122` EOL peak ($Q/Q_{\lim} = 7{,}079{,}750$); bottom panel (`Bearing3_1`) highlights PCA operating drift onset at `#465` prior to localized `BPFO` emergence at `#2393`.*
 
 ---
 
-## 2. Motivation & Baseline Failure Modes
-
-An earlier prototype trained a CNN on 70 spectrogram images and achieved high apparent accuracy, yet suffered severe small-sample overfitting and failed under cross-dataset shift onto NASA IMS bearings. That failure motivated replacing small-data black-box classifiers with deterministic vibration DSP and multivariate control charts calibrated directly on each machine's healthy commissioning window.
+## II. Motivation & Baseline Failure Modes
 
 Condition 1 (`35Hz12kN`) benchmarks exposed two concrete failure modes of simpler baselines:
 1. **Broadband RMS ($\mu + 3\sigma$) Blindness:** Early high-frequency modulation and cage instability (`Bearing1_4`, `Bearing3_1`, `Bearing3_4`) carry negligible total variance initially, leaving raw RMS flat long after spectral shape shifts begin.
@@ -33,7 +41,7 @@ Condition 1 (`35Hz12kN`) benchmarks exposed two concrete failure modes of simple
 
 ---
 
-## 3. Five-Layer Methodology & Model Trade-Offs
+## III. Five-Layer Methodology & Model Trade-Offs
 
 ![Five-Layer Condition Monitoring Architecture](images/architecture_section3.png)
 *Figure 3: Three-band condition monitoring architecture separating static per-asset commissioning calibration (top), the conditional alarm and fault-attribution path (middle), and the continuous empirical Health Indicator branch (bottom). Arrow encoding: solid charcoal arrows = per-frame signal flow; dashed grey arrows = static per-asset commissioning parameters; dashed red arrow = integrity failure frame drop and persistence-buffer reset.*
@@ -44,9 +52,9 @@ $$T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad Q = \lVert
 
 $$\Delta_{\text{win}}(f_0) = \min\!\left(\max(2.5\text{ Hz},\, 0.02 f_0),\; 3.5\text{ Hz},\; 0.45\,\Delta_{\text{nearest}}\right), \qquad \text{HI}(\tilde{S}) = \begin{cases} 100 - 10\tilde{S}, & \tilde{S} \le 1 \\ 90\tilde{S}^{-0.35}, & \tilde{S} > 1 \end{cases}$$
 
-Exact non-negative decomposition ($\sum_j c_j^{T^2} = T^2$ via CDC, $\sum_j c_j^Q = Q$ via $e_j^2$) isolates anomalous drivers [5], while the strictly positive $\text{HI}(\tilde{S}) = 90\tilde{S}^{-0.35}$ tail prevents hard `0.0%` clipping without physical RUL calibration; verified Stage 1 thresholds and module-to-stage mappings are cataloged in Section 7.3.
+Exact non-negative decomposition ($\sum_j c_j^{T^2} = T^2$ via CDC, $\sum_j c_j^Q = Q$ via $e_j^2$) isolates anomalous drivers [5], while the strictly positive $\text{HI}(\tilde{S}) = 90\tilde{S}^{-0.35}$ tail prevents hard `0.0%` clipping without physical RUL calibration; verified Stage 1 thresholds and module-to-stage mappings are cataloged in Appendix A.3.
 
-### 3.1 Small-$n$ Covariance Stability & Model Selection Trade-Off
+### III-A Small-$n$ Covariance Stability & Model Selection Trade-Off
 
 Fitting 7D PCA on short runs ($n = 8\text{–}24$) risks rank deficiency. Component count is capped at $k = \max(1, \min(k_{90\%}, p - 1, \lfloor n/3 \rfloor))$ to preserve $Q$-residual variance, with eigenvalue floors ($\lambda_i \ge 10^{-4}$, $\lambda_j^{\text{res}} \ge 10^{-6}$) and Hotelling's finite-sample $F$-multiplier. Because Jackson–Mudholkar's $Q_{\lim}$ relies on residual covariance eigenvalues ($\lambda_j^{\text{res}}$), it also carries high sampling variance at $n = 8, p = 7$. Still, **$n = 8$ (`Bearing1_5`, `Bearing2_4`) is PCA's lower statistical floor**: on `Bearing1_5` ($n=8, k=2$), $T^2_{\lim}$ widens **5.25x** above empirical `p99` (`28.678` vs. `5.460`), trading $T^2$ sensitivity for unseen false-alarm protection while empirical `p99` collapses to the sample max. Linear PCA was chosen **strictly for small-$n$ stability**, not universal superiority:
 
@@ -59,16 +67,16 @@ Fitting 7D PCA on short runs ($n = 8\text{–}24$) risks rank deficiency. Compon
 
 ---
 
-## 4. 15-Bearing Quantitative Evaluation & Causal Auto-Band Comparison
+## IV. 15-Bearing Quantitative Evaluation & Causal Auto-Band Comparison
 
-### 4.1 Fair Condition 1 Model Ablation
+### IV-A Fair Condition 1 Model Ablation
 
 To isolate algorithmic performance from legacy scaling bugs, all Condition 1 detectors were evaluated on the exact same 7D feature matrix and 15% healthy calibration window (`[8000, 12400] Hz`, `n_base = 8–24`). Adding the 3-of-5 persistence filter to `IsolationForest(contamination=0.05)` reduced its in-sample calibration FAR from `5.6%–12.5%` down to **0.0%** on all 5 bearings—matching the PCA + Persistence pipeline and confirming that the **temporal persistence filter**, not PCA alone, eliminates calibration-window false trips—while retaining **5–18 min 5-seed onset jitter** versus **0 min** deterministic PCA onset. When contamination was matched to PCA's $\alpha = 0.01$ false-alarm rate, `IsolationForest(contamination=0.01)` failed to trigger before EOL across all 5 random seeds on `Bearing1_1` (`[None]*5`) and `Bearing1_4` (`[None]*5`), whereas PCA + Persistence detected deterministically at `#22` (`101m` lead) and `#32` (`90m` lead). This failure reflects small-$n$ tree-depth and quantile saturation rather than a script error: at $n_{\text{base}} = 18$, scikit-learn sets `max_samples = 18`, bounding tree height at $\lceil \log_2(18) \rceil = 5$, so the 1st-percentile empirical offset (`offset_ = -0.62` to `-0.67`) sits near the shallow-tree score floor, leaving EOL frames strictly positive (`decision_function` $= +0.022$ to $+0.053$ on `Bearing1_1`; $+0.007$ to $+0.051$ on `Bearing1_4`) with at most sparse non-persistent singletons (`0–6` raw on `Bearing1_1`, `0` on `Bearing1_4`) and `0` confirmed 3-of-5 triggers.
 
 ![Condition 1 Apples-to-Apples Ablation Summary](images/ablation_summary_bars.png)
 *Figure 4: Condition 1 apples-to-apples ablation across identical 7D features showing confirmed detection lead times (left; `NF` denotes Never Fired before EOL across all 5 seeds at `c=0.01`) and 5-seed confirmed-onset jitter ranges alongside in-sample calibration FAR suppression (right; `IF Raw: 5.6%–12.5%` vs. `0.0%` once persistence is active).*
 
-### 4.2 Master 15-Bearing Summary (Retrospective Condition Presets)
+### IV-B Master 15-Bearing Summary (Retrospective Condition Presets)
 
 | Bearing (Cond, $N$) | Ground Truth | RMS Lead | PCA+Persist Lead (Gain) | Late Fault (`#N-1`) & Match | Primary Limitation / Note |
 | :--- | :--- | :---: | :---: | :--- | :--- |
@@ -115,7 +123,7 @@ To isolate algorithmic performance from legacy scaling bugs, all Condition 1 det
 
 </details>
 
-### 4.3 Retrospective Offline Bands vs. Causal Auto-Band (No Carrier-Band Look-Ahead)
+### IV-C Retrospective Offline Bands vs. Causal Auto-Band (No Carrier-Band Look-Ahead)
 
 Two distinct leakage boundaries separate offline benchmarking from live deployment:
 1. **Eliminated Carrier-Band Look-Ahead:** Condition presets (`[8000, 12400]`, `[4000, 8000]`, `[2000, 6000] Hz`) were derived offline from late-versus-healthy Hann-windowed sub-band RMS growth across Conditions 1–3 (`carrier_band_3conditions.json`) and therefore represent an **offline rig-characterization upper bound**. Causal Auto-Band mode (`band_mode="causal_auto"`) uses a fixed Nyquist-safe universal band (`[2000, 12400] Hz`) in Stage 2 and selects the Stage 4 carrier band causally per frame using strictly initial-baseline medians.
@@ -166,20 +174,20 @@ Overall agreement held at **12 / 15** exact dominant-fault matches in both modes
 
 </details>
 
-### 4.4 Feature Contributions (Onset vs. Severe Wear) & 5D vs. 7D Sensitivity
+### IV-D Feature Contributions (Onset vs. Severe Wear) & 5D vs. 7D Sensitivity
 
 Across all 15 runs, post-hoc PCA contribution decomposition exposes a distinct physical transition from fault onset to severe wear: mean $Q$-residual share shifts from mixed harmonic/impulsive sensitivity at onset (`1X Amp 21.9%`, `RMS 20.1%`, `HF Band RMS 18.7%`, `2X Amp 17.9%`, `Kurtosis 10.2%`) to **`RMS` dominance (`41.5%`, top $Q$ driver on `11/15` bearings)** near failure, while $T^2$ CDC shifts from `2X Amp` (`23.5%`), `Skewness` (`15.6%`), `Kurtosis` (`15.5%`), and `Crest Factor` (`13.6%`) at onset to **`HF Band RMS` (`31.4%`, +22.3 pp)** and **`RMS` (`31.0%`, +18.9 pp)** at severe wear.
 
-Dropping `1X` and `2X` shaft harmonics (5D vs. 7D ablation) reduced confirmed lead time on **9 / 15 bearings** (`-605m` on `Bearing3_2`, `-107m` on `Bearing2_1`, `-76m` on `Bearing3_3`), tied on **2 / 15**, and improved **4 / 15** (`Bearing2_5 +67m`, `Bearing3_1 +65m`, `Bearing1_3 +1m`, `Bearing3_5 +1m`). Connecting this directly to the Section 5.2 drift audit—where `Bearing2_1` onset was driven by `2X = 76.2%` in $T^2$ and `1X = 68.0%` in $Q$—shows that removing `1X/2X` suppresses early rotor-dynamic drift on runs such as `Bearing2_1` while sacrificing lead time when bearing faults couple early into synchronous shaft harmonics (such as `Bearing3_2`).
+Dropping `1X` and `2X` shaft harmonics (5D vs. 7D ablation) reduced confirmed lead time on **9 / 15 bearings** (`-605m` on `Bearing3_2`, `-107m` on `Bearing2_1`, `-76m` on `Bearing3_3`), tied on **2 / 15**, and improved **4 / 15** (`Bearing2_5 +67m`, `Bearing3_1 +65m`, `Bearing1_3 +1m`, `Bearing3_5 +1m`). Connecting this directly to the Section V-B drift audit—where `Bearing2_1` onset was driven by `2X = 76.2%` in $T^2$ and `1X = 68.0%` in $Q$—shows that removing `1X/2X` suppresses early rotor-dynamic drift on runs such as `Bearing2_1` while sacrificing lead time when bearing faults couple early into synchronous shaft harmonics (such as `Bearing3_2`).
 
 ![Onset vs Severe Wear PCA Feature Contributions](images/onset_vs_severe_contributions.png)
 *Figure 5: Mean 15-bearing PCA feature contribution breakdown comparing first confirmed alarm (onset) against penultimate snapshot (severe wear) for $Q$-residual (left) and Hotelling's $T^2$ CDC (right).*
 
 ---
 
-## 5. Diagnostic Case Studies & Extreme-Lead Credibility Audit
+## V. Diagnostic Case Studies & Extreme-Lead Credibility Audit
 
-### 5.1 Physical Spectral Proof (`Bearing1_4` Cage & `Bearing1_5` Compound Fault)
+### V-A Physical Spectral Proof (`Bearing1_4` Cage & `Bearing1_5` Compound Fault)
 
 On `Bearing1_4` (Cage), broadband RMS dipped below the `0.408 g` healthy mean (`0.376 g` at `#18`, `0.385 g` at `#32`), crossing `μ + 3σ` 56 min later at `#88` (`0.492 g`), while `[8000, 12400] Hz` envelope demodulation resolved `FTF` (`13.49 Hz`) and a clean harmonic comb extending to `5×FTF` (`~67.5 Hz`, Figure 6a). On `Bearing1_5`, Vertical latched at `#11` with `0` dropouts (`1X`: `+0.31σ -> +4.50σ`, `2X`: `+1.40σ -> +3.13σ`, `Kurtosis`: `-3.94σ`), and the `±2% / 3.5 Hz` overlap guard prevented `BPFI+1X` (`207.09 Hz`) from bleeding into `2×BPFO` (`215.81 Hz`), recovering `BPFO = 39.58×` (`BPFI = 9.08×` active).
 
@@ -189,7 +197,7 @@ On `Bearing1_4` (Cage), broadband RMS dipped below the `0.408 g` healthy mean (`
 ![Bearing1_5 Compound Race Defect Case Study](images/case_study_bearing1_5.png)
 *Figure 6b: `Bearing1_5` STFT and zoomed Hilbert envelope (`95–225 Hz`), verifying disjoint windows preserving `BPFO` (`107.91 Hz`, `39.58×`) alongside co-active `BPFI±1X` without `2×BPFO` spillover.*
 
-### 5.2 Extreme-Lead Audit (`Bearing3_1`, `Bearing3_4`, `Bearing2_1`) — Drift vs. Spalling
+### V-B Extreme-Lead Audit (`Bearing3_1`, `Bearing3_4`, `Bearing2_1`) — Drift vs. Spalling
 
 | Bearing | PCA Onset vs. RMS | Onset Top Drivers & Persistence Dropouts | First Bearing-Tone Attribution |
 | :--- | :--- | :--- | :--- |
@@ -201,7 +209,7 @@ Transparently, these thousand-minute statistical leads do **not** reflect early 
 
 ---
 
-## 6. Non-ML Bottlenecks, Failure Modes & Focused Next Steps
+## VI. Non-ML Bottlenecks, Failure Modes & Focused Next Steps
 
 Five practical engineering bottlenecks governed performance just as strongly as the statistical detector:
 
@@ -218,10 +226,10 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 
 ---
 
-## 7. Technical Appendix
+## Appendix A. Technical Appendix
 
 <details>
-<summary>7.1 Dataset, Test Rig & Bearing Geometry (`LDK UER204`)</summary>
+<summary>A.1 Dataset, Test Rig & Bearing Geometry (`LDK UER204`)</summary>
 
 - **Test Rig & DAQ (`XJTU-SY`):** Heavy-duty rolling-bearing test bench (`LDK UER204`, 2 orthogonal `PCB 352C33` accelerometers, `DT9837` dynamic signal analyzer), sampled at $f_s = 25{,}600\text{ Hz}$ for $1.28\text{ s}$ ($32{,}768$ samples) every $1.0\text{ min}$.
 - **Geometry:** $n = 8$ rollers, $d = 7.92\text{ mm}$, $D = 34.55\text{ mm}$, contact angle $\phi = 0^\circ$ ($\frac{d}{D}\cos\phi \approx 0.22923$).
@@ -236,7 +244,7 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 </details>
 
 <details>
-<summary>7.2 Full Mathematical Formulations & Decomposition Proofs</summary>
+<summary>A.2 Full Mathematical Formulations & Decomposition Proofs</summary>
 
 1. **Coherent-Gain Single-Sided FFT & Parseval HF RMS:** Given zero-mean block $\tilde{x}$ of length $N$ and Hann window $w$:
    $$Y_k = \frac{2}{\sum_{m=0}^{N-1} w_m} \left\lvert \operatorname{rfft}(\tilde{x} \odot w)_k \right\rvert, \quad \mathrm{RMS}_{\mathrm{HF}} = \sqrt{\frac{1}{2} \sum_{f_k \in [f_{\mathrm{lo}},\, f_{\mathrm{hi}}]} Y_k^2}$$
@@ -252,7 +260,7 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 </details>
 
 <details>
-<summary>7.3 Verified Hyperparameters, Regression Checks & Reproduction Commands</summary>
+<summary>A.3 Verified Hyperparameters, Regression Checks & Reproduction Commands</summary>
 
 - **Module-to-Stage Mapping (`edge_pipeline/`):** Stage 1 $\to$ `sensor_health.py`; Stage 2 $\to$ `anomaly_funnel.py`; Stage 3 $\to$ `temporal_persistence_gate.py` (with Dual-Axis OR in `pipeline_runner.py`); Stage 4 $\to$ `kinematic_dsp.py`; Stage 5 $\to$ `health_tracker.py`.
 - **Stage 1 Signal Integrity Thresholds (`sensor_health.py`):** Empty / non-finite (`NaN`/`Inf` $\to$ `SENSOR_INVALID_OR_NAN`); flatline (`std < 10⁻⁶ g` $\to$ `SENSOR_DEAD_OR_UNGLUED` if `RMS < 0.01 g`, else `SENSOR_FLATLINE`); dead/unglued (`RMS < 0.01 g` $\to$ `SENSOR_DEAD_OR_UNGLUED`); clipping (`> 5%` of samples with `|x| >= 50.0 g` $\to$ `SENSOR_CLIPPING`); invalid blocks drop without scoring and trigger `persistence.reset()`.

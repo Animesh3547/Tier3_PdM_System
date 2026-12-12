@@ -1,4 +1,4 @@
-# Bearing Condition Monitoring & Fault Attribution Pipeline
+# BEAM: Bearing Condition Monitoring & Fault Attribution Pipeline
 
 A deterministic five-stage vibration monitoring, PCA anomaly detection, and Hilbert-envelope fault attribution pipeline evaluated across all **15 XJTU-SY run-to-failure bearings** (9,216 snapshots at 1.28 s each, Conditions 1–3). Executes real-time single-core CPU inference in **20.26 ms/frame** under Causal Auto-Band mode (`causal_auto`).
 
@@ -16,7 +16,7 @@ A deterministic five-stage vibration monitoring, PCA anomaly detection, and Hilb
 | Stage | Role | Module |
 | :--- | :--- | :--- |
 | **Stage 1** | Drop NaN, flatline, dead, or clipped frames; reset persistence | `edge_pipeline/sensor_health.py` |
-| **Stage 2** | Score 7D features via PCA $T^2/Q$ with CDC/$e_j^2$ attribution | `edge_pipeline/anomaly_funnel.py` |
+| **Stage 2** | Score 7D features via PCA $T^2/Q$ with Complete Decomposition Contribution (CDC) / $e_j^2$ attribution | `edge_pipeline/anomaly_funnel.py` |
 | **Stage 3** | Latch 3-of-5 breaches ($C_t \le 1$ hysteresis; optional Dual-Axis OR) | `edge_pipeline/temporal_persistence_gate.py` |
 | **Stage 4** | Demodulate resonance band on confirmed alarms for kinematic tones | `edge_pipeline/kinematic_dsp.py` |
 | **Stage 5** | Smooth composite score via EWMA into uncalibrated 0–100% HI | `edge_pipeline/health_tracker.py` |
@@ -84,17 +84,21 @@ A deterministic five-stage vibration monitoring, PCA anomaly detection, and Hilb
 Benchmark scripts expect the XJTU-SY dataset under `Dataset/XJTU-SY/` (`35Hz12kN`, `37.5Hz11kN`, `40Hz10kN`).
 
 ```powershell
-# 1. Create virtual environment and install pinned dependencies
+# 1. Clone repository and enter workspace
+git clone https://github.com/Animesh3547/Tier3_PdM_System.git
+cd Tier3_PdM_System
+
+# 2. Create virtual environment and install pinned dependencies
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 2. Launch the interactive Streamlit dashboard
+# 3. Launch the interactive Streamlit dashboard
 .\.venv\Scripts\streamlit.exe run dashboard/app.py
 
-# 3. Run the verified regression & mathematical check suite (12/12 pytest)
+# 4. Run the verified regression & mathematical check suite (12/12 pytest)
 .\.venv\Scripts\python.exe -m pytest -v
 
-# 4. Reproduce Condition 1 ablation, 15-bearing presets, and Causal Auto-Band benchmarks
+# 5. Reproduce Condition 1 ablation, 15-bearing presets, and Causal Auto-Band benchmarks
 .\.venv\Scripts\python.exe -B benchmarks/run_v2_ablation.py
 .\.venv\Scripts\python.exe -u -B benchmarks/run_15bearing_benchmark.py
 .\.venv\Scripts\python.exe -u -B benchmarks/run_zero_leakage_comparison.py
@@ -107,6 +111,7 @@ python -m venv .venv
 Tier3_PdM_System/
 ├── edge_pipeline/      # Core 5-stage DSP, PCA, persistence, kinematic & HI modules + config.json
 ├── dashboard/          # 2-page Streamlit workbench (app.py, data_provider.py, views/)
+├── benchmarks/         # Ablation, 15-bearing, and Causal Auto-Band benchmark scripts & verified JSON outputs (local reproduction scripts; excluded from exp/PCA Git tree)
 ├── images/             # Verified architecture & benchmark visuals rendered in README & REPORT
 ├── tests/              # Pytest sanity/integration suite & CDC exactness verification
 ├── REPORT.md           # Full technical evaluation (tables, proofs & appendix)
