@@ -11,6 +11,92 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 
+def compute_pca_feature_contributions(
+    z: np.ndarray,
+    feature_names: list[str],
+    components: np.ndarray,
+    eigenvalues: np.ndarray,
+    t2_limit: float,
+    q_limit: float,
+    pca_mean: np.ndarray | None = None,
+) -> dict[str, Any]:
+    """
+    Compute exact non-negative per-feature contributions to Hotelling's T^2
+    (via Complete Decomposition Contribution, CDC) and Q-residual (SPE).
+
+    Parameters
+    ----------
+    z : np.ndarray
+        Standardized 1D feature vector of shape (p,).
+    feature_names : list[str]
+        Ordered feature names of length p matching z.
+    components : np.ndarray
+        PCA loading matrix of shape (k, p) (rows are unit eigenvectors).
+    eigenvalues : np.ndarray
+        Retained regularized eigenvalues of length k.
+    t2_limit : float
+        Upper control limit for Hotelling's T^2.
+    q_limit : float
+        Upper control limit for Q-residual.
+    pca_mean : np.ndarray | None
+        Optional centering mean subtracted by sklearn PCA.transform (shape (p,)).
+    """
+    z_vec = np.asarray(z, dtype=np.float64).ravel()
+    if pca_mean is not None:
+        z_vec = z_vec - np.asarray(pca_mean, dtype=np.float64).ravel()
+
+    comp = np.asarray(components, dtype=np.float64)  # shape (k, p)
+    eigs = np.maximum(np.asarray(eigenvalues, dtype=np.float64).ravel(), 1e-12)
+    p_mat = comp.T  # shape (p, k)
+
+    # Exact Q-residual decomposition: e = (I - P P^T) z, c^Q_j = e_j^2
+    scores = p_mat.T @ z_vec  # shape (k,)
+    z_hat = p_mat @ scores  # shape (p,)
+    residual = z_vec - z_hat
+    q_contrib_arr = residual**2
+    q_total = float(np.sum(q_contrib_arr))
+
+    # Complete Decomposition Contribution (CDC) for T^2:
+    # u = P Lambda^(-1/2) P^T z, so ||u||^2 = z^T P Lambda^(-1) P^T z = T^2
+    inv_sqrt_eigs = 1.0 / np.sqrt(eigs)
+    u_vec = p_mat @ (inv_sqrt_eigs * scores)
+    t2_contrib_arr = u_vec**2
+    t2_total = float(np.sum(t2_contrib_arr))
+
+    t2_lim_safe = max(float(t2_limit), 1e-12)
+    q_lim_safe = max(float(q_limit), 1e-12)
+
+    t2_contrib = {name: float(val) for name, val in zip(feature_names, t2_contrib_arr)}
+    q_contrib = {name: float(val) for name, val in zip(feature_names, q_contrib_arr)}
+    t2_norm_contrib = {name: float(val / t2_lim_safe) for name, val in zip(feature_names, t2_contrib_arr)}
+    q_norm_contrib = {name: float(val / q_lim_safe) for name, val in zip(feature_names, q_contrib_arr)}
+
+    if t2_total <= 1e-12:
+        t2_contrib_pct = {name: 0.0 for name in feature_names}
+        top_t2_feature = "None"
+    else:
+        t2_contrib_pct = {name: float((val / t2_total) * 100.0) for name, val in zip(feature_names, t2_contrib_arr)}
+        top_t2_feature = max(t2_contrib, key=t2_contrib.get)
+
+    if q_total <= 1e-12:
+        q_contrib_pct = {name: 0.0 for name in feature_names}
+        top_q_feature = "None"
+    else:
+        q_contrib_pct = {name: float((val / q_total) * 100.0) for name, val in zip(feature_names, q_contrib_arr)}
+        top_q_feature = max(q_contrib, key=q_contrib.get)
+
+    return {
+        "t2_contrib": t2_contrib,
+        "q_contrib": q_contrib,
+        "t2_norm_contrib": t2_norm_contrib,
+        "q_norm_contrib": q_norm_contrib,
+        "t2_contrib_pct": t2_contrib_pct,
+        "q_contrib_pct": q_contrib_pct,
+        "top_t2_feature": top_t2_feature,
+        "top_q_feature": top_q_feature,
+    }
+
+
 class ScadaAnomalyFunnel:
     """
     Grey-box anomaly funnel using standardized 7D vibration features and
@@ -39,6 +125,7 @@ class ScadaAnomalyFunnel:
         self.eigenvalues_: np.ndarray | None = None
         self.t2_limit: float = 1.0
         self.q_limit: float = 1.0
+        self.limit_diagnostics_: dict[str, float] = {}
         self.is_trained = False
 
     def calculate_dsp_features(self, raw_signal: np.ndarray) -> np.ndarray:
@@ -131,6 +218,16 @@ class ScadaAnomalyFunnel:
 
         self.t2_limit = max(float(t2_theoretical), t2_emp, 1e-3)
         self.q_limit = max(float(q_theoretical), q_emp, 1e-3)
+        self.limit_diagnostics_ = {
+            "t2_theoretical": float(t2_theoretical),
+            "q_theoretical": float(q_theoretical),
+            "t2_emp_3sigma": t2_emp,
+            "q_emp_3sigma": q_emp,
+            "t2_emp_p99": float(np.percentile(t2_train, 99.0)),
+            "q_emp_p99": float(np.percentile(q_train, 99.0)),
+            "t2_emp_p95": float(np.percentile(t2_train, 95.0)),
+            "q_emp_p95": float(np.percentile(q_train, 95.0)),
+        }
 
     def authorize_manual_training(self, baseline_signals: list[np.ndarray]) -> dict[str, Any]:
         """Train scaler + PCA (T^2 & Q) strictly on engineer-verified healthy signals."""
@@ -161,6 +258,12 @@ class ScadaAnomalyFunnel:
             "n_components": self.n_components_,
             "t2_limit": self.t2_limit,
             "q_limit": self.q_limit,
+            "scaler_mean": self.scaler.mean_.tolist(),
+            "scaler_scale": self.scaler.scale_.tolist(),
+            "pca_mean": self.pca.mean_.tolist(),
+            "pca_components": self.pca.components_.tolist(),
+            "pca_eigenvalues": self.eigenvalues_.tolist(),
+            "limit_diagnostics": self.limit_diagnostics_,
         }
 
     def load_baseline(self) -> None:
@@ -199,6 +302,7 @@ class ScadaAnomalyFunnel:
         return {
             "is_anomalous": is_anomalous,
             "features": feat,
+            "z": z,
             "t2": t2,
             "t2_limit": self.t2_limit,
             "q": q,

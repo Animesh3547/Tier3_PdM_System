@@ -6,10 +6,19 @@ import numpy as np
 class SensorHealthGate:
     """Validates physical sensor signal integrity before downstream DSP or ML."""
 
-    def __init__(self, min_rms: float = 0.01, max_clip_limit: float = 4.95, min_std: float = 1e-6):
+    def __init__(self, min_rms: float = 0.01, max_clip_limit: float = 50.0, min_std: float = 1e-6):
         self.min_rms = float(min_rms)
         self.max_clip_limit = float(max_clip_limit)
         self.min_std = float(min_std)
+
+    @classmethod
+    def from_config(cls, config: dict) -> "SensorHealthGate":
+        """Construct SensorHealthGate aligned with config.json thresholds."""
+        return cls(
+            min_rms=float(config.get("sensor_min_rms", 0.01)),
+            max_clip_limit=float(config.get("sensor_clip_limit", 50.0)),
+            min_std=float(config.get("sensor_min_std", 1e-6)),
+        )
 
     def validate_signal(self, raw_signal: np.ndarray) -> tuple[bool, str]:
         """

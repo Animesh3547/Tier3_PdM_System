@@ -1,0 +1,302 @@
+[
+  {
+    "condition": "Condition 1 (2100 RPM / 12 kN)",
+    "folder": "35Hz12kN",
+    "rpm": 2100,
+    "bearing": "Bearing1_1",
+    "ground_truth": "Outer race",
+    "n_files": 123,
+    "n_base": 18,
+    "growth": {
+      "0-2k": 9.93,
+      "2-4k": 3.46,
+      "4-6k": 2.64,
+      "6-8k": 3.1,
+      "8-10k": 3.39,
+      "10-12.8k": 5.68,
+      "8-12.4k": 4.93,
+      "6-12.4k": 4.17
+    },
+    "top_hf_2k_subband": "10-12.8k"
+  },
+  {
+    "condition": "Condition 1 (2100 RPM / 12 kN)",
+    "folder": "35Hz12kN",
+    "rpm": 2100,
+    "bearing": "Bearing1_2",
+    "ground_truth": "Outer race",
+    "n_files": 161,
+    "n_base": 24,
+    "growth": {
+      "0-2k": 11.41,
+      "2-4k": 2.77,
+      "4-6k": 3.69,
+      "6-8k": 6.46,
+      "8-10k": 6.84,
+      "10-12.8k": 9.59,
+      "8-12.4k": 8.75,
+      "6-12.4k": 7.77
+    },
+    "top_hf_2k_subband": "10-12.8k"
+  },
+  {
+    "condition": "Condition 1 (2100 RPM / 12 kN)",
+    "folder": "35Hz12kN",
+    "rpm": 2100,
+    "bearing": "Bearing1_3",
+    "ground_truth": "Outer race",
+    "n_files": 158,
+    "n_base": 23,
+    "growth": {
+      "0-2k": 12.22,
+      "2-4k": 7.72,
+      "4-6k": 3.21,
+      "6-8k": 4.92,
+      "8-10k": 4.86,
+      "10-12.8k": 6.5,
+      "8-12.4k": 6.12,
+      "6-12.4k": 5.58
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 1 (2100 RPM / 12 kN)",
+    "folder": "35Hz12kN",
+    "rpm": 2100,
+    "bearing": "Bearing1_4",
+    "ground_truth": "Cage",
+    "n_files": 122,
+    "n_base": 18,
+    "growth": {
+      "0-2k": 1.09,
+      "2-4k": 1.15,
+      "4-6k": 1.1,
+      "6-8k": 1.55,
+      "8-10k": 1.35,
+      "10-12.8k": 1.8,
+      "8-12.4k": 1.47,
+      "6-12.4k": 1.51
+    },
+    "top_hf_2k_subband": "10-12.8k"
+  },
+  {
+    "condition": "Condition 1 (2100 RPM / 12 kN)",
+    "folder": "35Hz12kN",
+    "rpm": 2100,
+    "bearing": "Bearing1_5",
+    "ground_truth": "Inner + outer",
+    "n_files": 52,
+    "n_base": 8,
+    "growth": {
+      "0-2k": 14.03,
+      "2-4k": 5.16,
+      "4-6k": 2.07,
+      "6-8k": 4.6,
+      "8-10k": 2.8,
+      "10-12.8k": 4.54,
+      "8-12.4k": 2.98,
+      "6-12.4k": 3.84
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 2 (2250 RPM / 11 kN)",
+    "folder": "37.5Hz11kN",
+    "rpm": 2250,
+    "bearing": "Bearing2_1",
+    "ground_truth": "Inner race",
+    "n_files": 491,
+    "n_base": 73,
+    "growth": {
+      "0-2k": 13.29,
+      "2-4k": 14.92,
+      "4-6k": 10.58,
+      "6-8k": 12.33,
+      "8-10k": 11.92,
+      "10-12.8k": 9.07,
+      "8-12.4k": 11.46,
+      "6-12.4k": 11.98
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 2 (2250 RPM / 11 kN)",
+    "folder": "37.5Hz11kN",
+    "rpm": 2250,
+    "bearing": "Bearing2_2",
+    "ground_truth": "Outer race",
+    "n_files": 161,
+    "n_base": 24,
+    "growth": {
+      "0-2k": 22.6,
+      "2-4k": 5.69,
+      "4-6k": 4.82,
+      "6-8k": 4.07,
+      "8-10k": 3.55,
+      "10-12.8k": 4.58,
+      "8-12.4k": 3.99,
+      "6-12.4k": 3.98
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 2 (2250 RPM / 11 kN)",
+    "folder": "37.5Hz11kN",
+    "rpm": 2250,
+    "bearing": "Bearing2_3",
+    "ground_truth": "Cage",
+    "n_files": 533,
+    "n_base": 79,
+    "growth": {
+      "0-2k": 12.21,
+      "2-4k": 11.77,
+      "4-6k": 9.63,
+      "6-8k": 13.03,
+      "8-10k": 8.91,
+      "10-12.8k": 7.15,
+      "8-12.4k": 8.42,
+      "6-12.4k": 10.46
+    },
+    "top_hf_2k_subband": "6-8k"
+  },
+  {
+    "condition": "Condition 2 (2250 RPM / 11 kN)",
+    "folder": "37.5Hz11kN",
+    "rpm": 2250,
+    "bearing": "Bearing2_4",
+    "ground_truth": "Outer race",
+    "n_files": 42,
+    "n_base": 8,
+    "growth": {
+      "0-2k": 13.29,
+      "2-4k": 7.87,
+      "4-6k": 7.04,
+      "6-8k": 6.14,
+      "8-10k": 5.54,
+      "10-12.8k": 5.81,
+      "8-12.4k": 5.73,
+      "6-12.4k": 5.97
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 2 (2250 RPM / 11 kN)",
+    "folder": "37.5Hz11kN",
+    "rpm": 2250,
+    "bearing": "Bearing2_5",
+    "ground_truth": "Outer race",
+    "n_files": 339,
+    "n_base": 50,
+    "growth": {
+      "0-2k": 7.11,
+      "2-4k": 8.98,
+      "4-6k": 15.6,
+      "6-8k": 8.89,
+      "8-10k": 6.26,
+      "10-12.8k": 6.65,
+      "8-12.4k": 6.26,
+      "6-12.4k": 7.78
+    },
+    "top_hf_2k_subband": "4-6k"
+  },
+  {
+    "condition": "Condition 3 (2400 RPM / 10 kN)",
+    "folder": "40Hz10kN",
+    "rpm": 2400,
+    "bearing": "Bearing3_1",
+    "ground_truth": "Outer race",
+    "n_files": 2538,
+    "n_base": 380,
+    "growth": {
+      "0-2k": 25.19,
+      "2-4k": 12.45,
+      "4-6k": 3.88,
+      "6-8k": 6.2,
+      "8-10k": 5.93,
+      "10-12.8k": 8.12,
+      "8-12.4k": 7.77,
+      "6-12.4k": 7.24
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 3 (2400 RPM / 10 kN)",
+    "folder": "40Hz10kN",
+    "rpm": 2400,
+    "bearing": "Bearing3_2",
+    "ground_truth": "Inner, ball, cage, outer",
+    "n_files": 2496,
+    "n_base": 374,
+    "growth": {
+      "0-2k": 5.38,
+      "2-4k": 6.0,
+      "4-6k": 7.21,
+      "6-8k": 4.24,
+      "8-10k": 2.06,
+      "10-12.8k": 1.86,
+      "8-12.4k": 2.05,
+      "6-12.4k": 3.56
+    },
+    "top_hf_2k_subband": "4-6k"
+  },
+  {
+    "condition": "Condition 3 (2400 RPM / 10 kN)",
+    "folder": "40Hz10kN",
+    "rpm": 2400,
+    "bearing": "Bearing3_3",
+    "ground_truth": "Inner race",
+    "n_files": 371,
+    "n_base": 55,
+    "growth": {
+      "0-2k": 9.29,
+      "2-4k": 6.03,
+      "4-6k": 5.09,
+      "6-8k": 8.27,
+      "8-10k": 5.71,
+      "10-12.8k": 4.66,
+      "8-12.4k": 5.56,
+      "6-12.4k": 6.94
+    },
+    "top_hf_2k_subband": "6-8k"
+  },
+  {
+    "condition": "Condition 3 (2400 RPM / 10 kN)",
+    "folder": "40Hz10kN",
+    "rpm": 2400,
+    "bearing": "Bearing3_4",
+    "ground_truth": "Inner race",
+    "n_files": 1515,
+    "n_base": 227,
+    "growth": {
+      "0-2k": 14.99,
+      "2-4k": 9.35,
+      "4-6k": 8.19,
+      "6-8k": 6.2,
+      "8-10k": 4.89,
+      "10-12.8k": 5.84,
+      "8-12.4k": 5.01,
+      "6-12.4k": 5.64
+    },
+    "top_hf_2k_subband": "2-4k"
+  },
+  {
+    "condition": "Condition 3 (2400 RPM / 10 kN)",
+    "folder": "40Hz10kN",
+    "rpm": 2400,
+    "bearing": "Bearing3_5",
+    "ground_truth": "Outer race",
+    "n_files": 114,
+    "n_base": 17,
+    "growth": {
+      "0-2k": 6.81,
+      "2-4k": 4.68,
+      "4-6k": 5.66,
+      "6-8k": 4.02,
+      "8-10k": 3.58,
+      "10-12.8k": 4.1,
+      "8-12.4k": 3.78,
+      "6-12.4k": 3.87
+    },
+    "top_hf_2k_subband": "4-6k"
+  }
+]

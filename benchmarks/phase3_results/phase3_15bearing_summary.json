@@ -1,0 +1,1958 @@
+{
+  "elapsed_sec": 1326.51,
+  "bearings": [
+    {
+      "condition": "Cond 1 (2100 RPM, 12 kN)",
+      "folder": "35Hz12kN",
+      "rpm": 2100,
+      "resonance_band": [
+        8000,
+        12400
+      ],
+      "bearing": "Bearing1_1",
+      "ground_truth": "Outer race",
+      "n_total": 123,
+      "n_baseline": 18,
+      "rms_first": 30,
+      "rms_lead_min": 93,
+      "v3_h_first": 22,
+      "v3_h_lead_min": 101,
+      "lead_gain_h_vs_rms_min": 8,
+      "v3_dual_first": 22,
+      "v3_dual_lead_min": 101,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 89.04,
+      "hi_monotonicity_all": 0.238,
+      "hi_monotonicity_post": 0.343,
+      "hi_spearman_rho": -0.978,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 5.9,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 24,
+        "lead_5d_min": 99
+      },
+      "lead_diff_5d_minus_7d": -2,
+      "onset_contributions": {
+        "snapshot": 22,
+        "t2_norm": 0.353,
+        "q_norm": 2.761,
+        "health_score": 87.3,
+        "dominant_fault": "Cage_Defect_FTF",
+        "top_t2_feature": "Kurtosis",
+        "top_q_feature": "Crest Factor",
+        "t2_contrib_pct": {
+          "RMS": 9.78,
+          "Kurtosis": 27.89,
+          "Crest Factor": 25.66,
+          "Skewness": 0.05,
+          "1X Amp": 0.13,
+          "2X Amp": 26.59,
+          "HF Band RMS": 9.9
+        },
+        "q_contrib_pct": {
+          "RMS": 6.17,
+          "Kurtosis": 3.09,
+          "Crest Factor": 39.56,
+          "Skewness": 4.7,
+          "1X Amp": 1.87,
+          "2X Amp": 7.67,
+          "HF Band RMS": 36.95
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0345,
+          "Kurtosis": 0.0983,
+          "Crest Factor": 0.0905,
+          "Skewness": 0.0002,
+          "1X Amp": 0.0005,
+          "2X Amp": 0.0938,
+          "HF Band RMS": 0.0349
+        },
+        "q_norm_contrib": {
+          "RMS": 0.1702,
+          "Kurtosis": 0.0854,
+          "Crest Factor": 1.0922,
+          "Skewness": 0.1298,
+          "1X Amp": 0.0515,
+          "2X Amp": 0.2116,
+          "HF Band RMS": 1.02
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 122,
+        "t2_norm": 40.252,
+        "q_norm": 2011.257,
+        "health_score": 7.6,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "Skewness",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 13.58,
+          "Kurtosis": 21.55,
+          "Crest Factor": 9.19,
+          "Skewness": 34.57,
+          "1X Amp": 2.89,
+          "2X Amp": 3.09,
+          "HF Band RMS": 15.14
+        },
+        "q_contrib_pct": {
+          "RMS": 71.08,
+          "Kurtosis": 12.5,
+          "Crest Factor": 9.04,
+          "Skewness": 1.06,
+          "1X Amp": 5.11,
+          "2X Amp": 0.64,
+          "HF Band RMS": 0.58
+        },
+        "t2_norm_contrib": {
+          "RMS": 5.4648,
+          "Kurtosis": 8.6739,
+          "Crest Factor": 3.7005,
+          "Skewness": 13.9131,
+          "1X Amp": 1.1649,
+          "2X Amp": 1.2419,
+          "HF Band RMS": 6.0928
+        },
+        "q_norm_contrib": {
+          "RMS": 1429.5606,
+          "Kurtosis": 251.4655,
+          "Crest Factor": 181.8469,
+          "Skewness": 21.2722,
+          "1X Amp": 102.7085,
+          "2X Amp": 12.7809,
+          "HF Band RMS": 11.6225
+        }
+      },
+      "limitation_note": "Gradual wear progression; full tracking without 0% saturation"
+    },
+    {
+      "condition": "Cond 1 (2100 RPM, 12 kN)",
+      "folder": "35Hz12kN",
+      "rpm": 2100,
+      "resonance_band": [
+        8000,
+        12400
+      ],
+      "bearing": "Bearing1_2",
+      "ground_truth": "Outer race",
+      "n_total": 161,
+      "n_baseline": 24,
+      "rms_first": 36,
+      "rms_lead_min": 125,
+      "v3_h_first": 34,
+      "v3_h_lead_min": 127,
+      "lead_gain_h_vs_rms_min": 2,
+      "v3_dual_first": 34,
+      "v3_dual_lead_min": 127,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 88.06,
+      "hi_monotonicity_all": 0.206,
+      "hi_monotonicity_post": 0.299,
+      "hi_spearman_rho": -0.873,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 3.8,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 34,
+        "lead_5d_min": 127
+      },
+      "lead_diff_5d_minus_7d": 0,
+      "onset_contributions": {
+        "snapshot": 34,
+        "t2_norm": 0.086,
+        "q_norm": 3.188,
+        "health_score": 72.0,
+        "dominant_fault": "None",
+        "top_t2_feature": "1X Amp",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 20.97,
+          "Kurtosis": 2.17,
+          "Crest Factor": 9.01,
+          "Skewness": 9.22,
+          "1X Amp": 27.9,
+          "2X Amp": 18.91,
+          "HF Band RMS": 11.82
+        },
+        "q_contrib_pct": {
+          "RMS": 48.4,
+          "Kurtosis": 19.75,
+          "Crest Factor": 0.0,
+          "Skewness": 1.46,
+          "1X Amp": 20.65,
+          "2X Amp": 4.98,
+          "HF Band RMS": 4.75
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.018,
+          "Kurtosis": 0.0019,
+          "Crest Factor": 0.0077,
+          "Skewness": 0.0079,
+          "1X Amp": 0.0239,
+          "2X Amp": 0.0162,
+          "HF Band RMS": 0.0101
+        },
+        "q_norm_contrib": {
+          "RMS": 1.543,
+          "Kurtosis": 0.6297,
+          "Crest Factor": 0.0001,
+          "Skewness": 0.0466,
+          "1X Amp": 0.6584,
+          "2X Amp": 0.1586,
+          "HF Band RMS": 0.1515
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 160,
+        "t2_norm": 2741.07,
+        "q_norm": 9623.922,
+        "health_score": 4.3,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "HF Band RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 29.32,
+          "Kurtosis": 9.4,
+          "Crest Factor": 1.87,
+          "Skewness": 7.69,
+          "1X Amp": 10.25,
+          "2X Amp": 0.3,
+          "HF Band RMS": 41.18
+        },
+        "q_contrib_pct": {
+          "RMS": 51.02,
+          "Kurtosis": 33.57,
+          "Crest Factor": 1.06,
+          "Skewness": 0.06,
+          "1X Amp": 11.11,
+          "2X Amp": 0.16,
+          "HF Band RMS": 3.02
+        },
+        "t2_norm_contrib": {
+          "RMS": 803.5547,
+          "Kurtosis": 257.5704,
+          "Crest Factor": 51.2053,
+          "Skewness": 210.7509,
+          "1X Amp": 280.9532,
+          "2X Amp": 8.1529,
+          "HF Band RMS": 1128.8831
+        },
+        "q_norm_contrib": {
+          "RMS": 4910.2469,
+          "Kurtosis": 3230.9203,
+          "Crest Factor": 101.5685,
+          "Skewness": 6.2482,
+          "1X Amp": 1069.1965,
+          "2X Amp": 14.9786,
+          "HF Band RMS": 290.7626
+        }
+      },
+      "limitation_note": "Rapid/abrupt degradation where RMS rises almost simultaneously"
+    },
+    {
+      "condition": "Cond 1 (2100 RPM, 12 kN)",
+      "folder": "35Hz12kN",
+      "rpm": 2100,
+      "resonance_band": [
+        8000,
+        12400
+      ],
+      "bearing": "Bearing1_3",
+      "ground_truth": "Outer race",
+      "n_total": 158,
+      "n_baseline": 23,
+      "rms_first": 59,
+      "rms_lead_min": 99,
+      "v3_h_first": 31,
+      "v3_h_lead_min": 127,
+      "lead_gain_h_vs_rms_min": 28,
+      "v3_dual_first": 31,
+      "v3_dual_lead_min": 127,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 88.24,
+      "hi_monotonicity_all": 0.433,
+      "hi_monotonicity_post": 0.526,
+      "hi_spearman_rho": -0.993,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 2.9,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 30,
+        "lead_5d_min": 128
+      },
+      "lead_diff_5d_minus_7d": 1,
+      "onset_contributions": {
+        "snapshot": 31,
+        "t2_norm": 0.298,
+        "q_norm": 1.173,
+        "health_score": 92.0,
+        "dominant_fault": "None",
+        "top_t2_feature": "Crest Factor",
+        "top_q_feature": "2X Amp",
+        "t2_contrib_pct": {
+          "RMS": 13.65,
+          "Kurtosis": 6.99,
+          "Crest Factor": 32.21,
+          "Skewness": 3.28,
+          "1X Amp": 19.19,
+          "2X Amp": 10.22,
+          "HF Band RMS": 14.46
+        },
+        "q_contrib_pct": {
+          "RMS": 4.46,
+          "Kurtosis": 3.67,
+          "Crest Factor": 0.01,
+          "Skewness": 0.0,
+          "1X Amp": 15.57,
+          "2X Amp": 53.27,
+          "HF Band RMS": 23.02
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0407,
+          "Kurtosis": 0.0208,
+          "Crest Factor": 0.096,
+          "Skewness": 0.0098,
+          "1X Amp": 0.0572,
+          "2X Amp": 0.0305,
+          "HF Band RMS": 0.0431
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0523,
+          "Kurtosis": 0.043,
+          "Crest Factor": 0.0002,
+          "Skewness": 0.0,
+          "1X Amp": 0.1825,
+          "2X Amp": 0.6246,
+          "HF Band RMS": 0.27
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 157,
+        "t2_norm": 954.313,
+        "q_norm": 24492.186,
+        "health_score": 2.9,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "HF Band RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 25.21,
+          "Kurtosis": 4.83,
+          "Crest Factor": 4.71,
+          "Skewness": 0.02,
+          "1X Amp": 20.34,
+          "2X Amp": 15.5,
+          "HF Band RMS": 29.39
+        },
+        "q_contrib_pct": {
+          "RMS": 54.61,
+          "Kurtosis": 4.08,
+          "Crest Factor": 0.84,
+          "Skewness": 0.89,
+          "1X Amp": 22.21,
+          "2X Amp": 15.94,
+          "HF Band RMS": 1.41
+        },
+        "t2_norm_contrib": {
+          "RMS": 240.5907,
+          "Kurtosis": 46.0495,
+          "Crest Factor": 44.9531,
+          "Skewness": 0.1938,
+          "1X Amp": 194.0994,
+          "2X Amp": 147.9639,
+          "HF Band RMS": 280.4625
+        },
+        "q_norm_contrib": {
+          "RMS": 13376.3426,
+          "Kurtosis": 998.6856,
+          "Crest Factor": 206.9286,
+          "Skewness": 218.921,
+          "1X Amp": 5440.768,
+          "2X Amp": 3905.1103,
+          "HF Band RMS": 345.4296
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +28m ahead of RMS"
+    },
+    {
+      "condition": "Cond 1 (2100 RPM, 12 kN)",
+      "folder": "35Hz12kN",
+      "rpm": 2100,
+      "resonance_band": [
+        8000,
+        12400
+      ],
+      "bearing": "Bearing1_4",
+      "ground_truth": "Cage",
+      "n_total": 122,
+      "n_baseline": 18,
+      "rms_first": 88,
+      "rms_lead_min": 34,
+      "v3_h_first": 32,
+      "v3_h_lead_min": 90,
+      "lead_gain_h_vs_rms_min": 56,
+      "v3_dual_first": 32,
+      "v3_dual_lead_min": 90,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 89.04,
+      "hi_monotonicity_all": 0.025,
+      "hi_monotonicity_post": 0.038,
+      "hi_spearman_rho": -0.932,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 0.6,
+      "late_dominant_fault": "Cage_Defect_FTF",
+      "late_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 40,
+        "lead_5d_min": 82
+      },
+      "lead_diff_5d_minus_7d": -8,
+      "onset_contributions": {
+        "snapshot": 32,
+        "t2_norm": 0.344,
+        "q_norm": 1.524,
+        "health_score": 92.5,
+        "dominant_fault": "None",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 24.25,
+          "Kurtosis": 7.72,
+          "Crest Factor": 17.56,
+          "Skewness": 0.14,
+          "1X Amp": 16.06,
+          "2X Amp": 28.91,
+          "HF Band RMS": 5.36
+        },
+        "q_contrib_pct": {
+          "RMS": 45.35,
+          "Kurtosis": 13.01,
+          "Crest Factor": 9.89,
+          "Skewness": 0.27,
+          "1X Amp": 21.86,
+          "2X Amp": 9.5,
+          "HF Band RMS": 0.12
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0833,
+          "Kurtosis": 0.0265,
+          "Crest Factor": 0.0603,
+          "Skewness": 0.0005,
+          "1X Amp": 0.0552,
+          "2X Amp": 0.0993,
+          "HF Band RMS": 0.0184
+        },
+        "q_norm_contrib": {
+          "RMS": 0.6913,
+          "Kurtosis": 0.1982,
+          "Crest Factor": 0.1508,
+          "Skewness": 0.0042,
+          "1X Amp": 0.3332,
+          "2X Amp": 0.1448,
+          "HF Band RMS": 0.0019
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 121,
+        "t2_norm": 15.483,
+        "q_norm": 14.776,
+        "health_score": 34.6,
+        "dominant_fault": "Cage_Defect_FTF",
+        "top_t2_feature": "HF Band RMS",
+        "top_q_feature": "2X Amp",
+        "t2_contrib_pct": {
+          "RMS": 3.89,
+          "Kurtosis": 11.05,
+          "Crest Factor": 0.27,
+          "Skewness": 0.06,
+          "1X Amp": 0.37,
+          "2X Amp": 0.04,
+          "HF Band RMS": 84.32
+        },
+        "q_contrib_pct": {
+          "RMS": 9.77,
+          "Kurtosis": 4.86,
+          "Crest Factor": 10.64,
+          "Skewness": 0.28,
+          "1X Amp": 17.57,
+          "2X Amp": 56.7,
+          "HF Band RMS": 0.17
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.6026,
+          "Kurtosis": 1.7104,
+          "Crest Factor": 0.0422,
+          "Skewness": 0.0091,
+          "1X Amp": 0.0566,
+          "2X Amp": 0.0062,
+          "HF Band RMS": 13.0562
+        },
+        "q_norm_contrib": {
+          "RMS": 1.4441,
+          "Kurtosis": 0.7184,
+          "Crest Factor": 1.5728,
+          "Skewness": 0.0411,
+          "1X Amp": 2.5967,
+          "2X Amp": 8.3779,
+          "HF Band RMS": 0.0248
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +56m ahead of RMS"
+    },
+    {
+      "condition": "Cond 1 (2100 RPM, 12 kN)",
+      "folder": "35Hz12kN",
+      "rpm": 2100,
+      "resonance_band": [
+        8000,
+        12400
+      ],
+      "bearing": "Bearing1_5",
+      "ground_truth": "Inner + outer",
+      "n_total": 52,
+      "n_baseline": 8,
+      "rms_first": 30,
+      "rms_lead_min": 22,
+      "v3_h_first": 23,
+      "v3_h_lead_min": 29,
+      "lead_gain_h_vs_rms_min": 7,
+      "v3_dual_first": 11,
+      "v3_dual_lead_min": 41,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 90.36,
+      "hi_monotonicity_all": 0.373,
+      "hi_monotonicity_post": 0.5,
+      "hi_spearman_rho": -0.991,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 3.0,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 31,
+        "lead_5d_min": 21
+      },
+      "lead_diff_5d_minus_7d": -8,
+      "onset_contributions": {
+        "snapshot": 23,
+        "t2_norm": 0.144,
+        "q_norm": 1.615,
+        "health_score": 91.8,
+        "dominant_fault": "None",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "Skewness",
+        "t2_contrib_pct": {
+          "RMS": 14.43,
+          "Kurtosis": 18.98,
+          "Crest Factor": 1.05,
+          "Skewness": 9.25,
+          "1X Amp": 23.88,
+          "2X Amp": 31.86,
+          "HF Band RMS": 0.55
+        },
+        "q_contrib_pct": {
+          "RMS": 3.44,
+          "Kurtosis": 0.89,
+          "Crest Factor": 0.12,
+          "Skewness": 52.24,
+          "1X Amp": 12.56,
+          "2X Amp": 20.24,
+          "HF Band RMS": 10.51
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0208,
+          "Kurtosis": 0.0274,
+          "Crest Factor": 0.0015,
+          "Skewness": 0.0133,
+          "1X Amp": 0.0344,
+          "2X Amp": 0.0459,
+          "HF Band RMS": 0.0008
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0555,
+          "Kurtosis": 0.0144,
+          "Crest Factor": 0.0019,
+          "Skewness": 0.8436,
+          "1X Amp": 0.2028,
+          "2X Amp": 0.3268,
+          "HF Band RMS": 0.1698
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 51,
+        "t2_norm": 3497.861,
+        "q_norm": 26681.086,
+        "health_score": 3.5,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 34.97,
+          "Kurtosis": 0.14,
+          "Crest Factor": 10.57,
+          "Skewness": 4.26,
+          "1X Amp": 0.21,
+          "2X Amp": 25.91,
+          "HF Band RMS": 23.94
+        },
+        "q_contrib_pct": {
+          "RMS": 63.15,
+          "Kurtosis": 0.0,
+          "Crest Factor": 7.65,
+          "Skewness": 3.17,
+          "1X Amp": 0.51,
+          "2X Amp": 20.47,
+          "HF Band RMS": 5.05
+        },
+        "t2_norm_contrib": {
+          "RMS": 1223.3746,
+          "Kurtosis": 4.7417,
+          "Crest Factor": 369.773,
+          "Skewness": 148.89,
+          "1X Amp": 7.2797,
+          "2X Amp": 906.3154,
+          "HF Band RMS": 837.4864
+        },
+        "q_norm_contrib": {
+          "RMS": 16848.8799,
+          "Kurtosis": 0.7887,
+          "Crest Factor": 2040.0397,
+          "Skewness": 846.7283,
+          "1X Amp": 135.3426,
+          "2X Amp": 5462.6193,
+          "HF Band RMS": 1346.6876
+        }
+      },
+      "limitation_note": "Vertical axis detected +12m earlier (#11)"
+    },
+    {
+      "condition": "Cond 2 (2250 RPM, 11 kN)",
+      "folder": "37.5Hz11kN",
+      "rpm": 2250,
+      "resonance_band": [
+        4000,
+        8000
+      ],
+      "bearing": "Bearing2_1",
+      "ground_truth": "Inner race",
+      "n_total": 491,
+      "n_baseline": 73,
+      "rms_first": 453,
+      "rms_lead_min": 38,
+      "v3_h_first": 118,
+      "v3_h_lead_min": 373,
+      "lead_gain_h_vs_rms_min": 335,
+      "v3_dual_first": 118,
+      "v3_dual_lead_min": 373,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 95.03,
+      "hi_monotonicity_all": 0.067,
+      "hi_monotonicity_post": 0.1,
+      "hi_spearman_rho": -0.837,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 2.4,
+      "late_dominant_fault": "Cage_Defect_FTF",
+      "late_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 225,
+        "lead_5d_min": 266
+      },
+      "lead_diff_5d_minus_7d": -107,
+      "onset_contributions": {
+        "snapshot": 118,
+        "t2_norm": 1.278,
+        "q_norm": 0.432,
+        "health_score": 91.8,
+        "dominant_fault": "None",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "1X Amp",
+        "t2_contrib_pct": {
+          "RMS": 10.74,
+          "Kurtosis": 0.63,
+          "Crest Factor": 0.1,
+          "Skewness": 4.82,
+          "1X Amp": 2.24,
+          "2X Amp": 76.2,
+          "HF Band RMS": 5.27
+        },
+        "q_contrib_pct": {
+          "RMS": 18.65,
+          "Kurtosis": 0.03,
+          "Crest Factor": 0.05,
+          "Skewness": 0.18,
+          "1X Amp": 67.98,
+          "2X Amp": 1.44,
+          "HF Band RMS": 11.67
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.1373,
+          "Kurtosis": 0.0081,
+          "Crest Factor": 0.0013,
+          "Skewness": 0.0616,
+          "1X Amp": 0.0287,
+          "2X Amp": 0.974,
+          "HF Band RMS": 0.0673
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0806,
+          "Kurtosis": 0.0001,
+          "Crest Factor": 0.0002,
+          "Skewness": 0.0008,
+          "1X Amp": 0.2939,
+          "2X Amp": 0.0062,
+          "HF Band RMS": 0.0504
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 490,
+        "t2_norm": 3533.827,
+        "q_norm": 53544.503,
+        "health_score": 2.7,
+        "dominant_fault": "Cage_Defect_FTF",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 31.68,
+          "Kurtosis": 1.86,
+          "Crest Factor": 0.03,
+          "Skewness": 0.36,
+          "1X Amp": 18.9,
+          "2X Amp": 21.98,
+          "HF Band RMS": 25.19
+        },
+        "q_contrib_pct": {
+          "RMS": 49.04,
+          "Kurtosis": 0.18,
+          "Crest Factor": 0.09,
+          "Skewness": 0.16,
+          "1X Amp": 48.36,
+          "2X Amp": 1.73,
+          "HF Band RMS": 0.43
+        },
+        "t2_norm_contrib": {
+          "RMS": 1119.5059,
+          "Kurtosis": 65.9027,
+          "Crest Factor": 0.8968,
+          "Skewness": 12.5742,
+          "1X Amp": 668.025,
+          "2X Amp": 776.5946,
+          "HF Band RMS": 890.3282
+        },
+        "q_norm_contrib": {
+          "RMS": 26259.5266,
+          "Kurtosis": 95.878,
+          "Crest Factor": 47.6105,
+          "Skewness": 87.6859,
+          "1X Amp": 25896.1017,
+          "2X Amp": 925.4734,
+          "HF Band RMS": 232.2268
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +335m ahead of RMS"
+    },
+    {
+      "condition": "Cond 2 (2250 RPM, 11 kN)",
+      "folder": "37.5Hz11kN",
+      "rpm": 2250,
+      "resonance_band": [
+        4000,
+        8000
+      ],
+      "bearing": "Bearing2_2",
+      "ground_truth": "Outer race",
+      "n_total": 161,
+      "n_baseline": 24,
+      "rms_first": 47,
+      "rms_lead_min": 114,
+      "v3_h_first": 38,
+      "v3_h_lead_min": 123,
+      "lead_gain_h_vs_rms_min": 9,
+      "v3_dual_first": 38,
+      "v3_dual_lead_min": 123,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 96.19,
+      "hi_monotonicity_all": 0.169,
+      "hi_monotonicity_post": 0.204,
+      "hi_spearman_rho": -0.888,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 1.8,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Cage_Defect_FTF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 40,
+        "lead_5d_min": 121
+      },
+      "lead_diff_5d_minus_7d": -2,
+      "onset_contributions": {
+        "snapshot": 38,
+        "t2_norm": 0.325,
+        "q_norm": 1.191,
+        "health_score": 90.5,
+        "dominant_fault": "None",
+        "top_t2_feature": "Crest Factor",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 10.62,
+          "Kurtosis": 34.87,
+          "Crest Factor": 43.67,
+          "Skewness": 1.87,
+          "1X Amp": 3.11,
+          "2X Amp": 3.17,
+          "HF Band RMS": 2.7
+        },
+        "q_contrib_pct": {
+          "RMS": 52.39,
+          "Kurtosis": 1.46,
+          "Crest Factor": 0.14,
+          "Skewness": 3.12,
+          "1X Amp": 1.59,
+          "2X Amp": 0.43,
+          "HF Band RMS": 40.87
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0345,
+          "Kurtosis": 0.1135,
+          "Crest Factor": 0.1421,
+          "Skewness": 0.0061,
+          "1X Amp": 0.0101,
+          "2X Amp": 0.0103,
+          "HF Band RMS": 0.0088
+        },
+        "q_norm_contrib": {
+          "RMS": 0.624,
+          "Kurtosis": 0.0174,
+          "Crest Factor": 0.0017,
+          "Skewness": 0.0371,
+          "1X Amp": 0.019,
+          "2X Amp": 0.0052,
+          "HF Band RMS": 0.4868
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 160,
+        "t2_norm": 4407.672,
+        "q_norm": 82672.091,
+        "health_score": 2.0,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "HF Band RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 40.5,
+          "Kurtosis": 0.02,
+          "Crest Factor": 2.2,
+          "Skewness": 3.22,
+          "1X Amp": 2.04,
+          "2X Amp": 7.76,
+          "HF Band RMS": 44.26
+        },
+        "q_contrib_pct": {
+          "RMS": 53.67,
+          "Kurtosis": 0.93,
+          "Crest Factor": 0.03,
+          "Skewness": 3.02,
+          "1X Amp": 12.22,
+          "2X Amp": 1.31,
+          "HF Band RMS": 28.81
+        },
+        "t2_norm_contrib": {
+          "RMS": 1785.159,
+          "Kurtosis": 0.7707,
+          "Crest Factor": 96.8954,
+          "Skewness": 141.8904,
+          "1X Amp": 90.108,
+          "2X Amp": 342.088,
+          "HF Band RMS": 1950.7605
+        },
+        "q_norm_contrib": {
+          "RMS": 44367.3179,
+          "Kurtosis": 766.7908,
+          "Crest Factor": 27.8325,
+          "Skewness": 2500.0592,
+          "1X Amp": 10105.4058,
+          "2X Amp": 1085.9228,
+          "HF Band RMS": 23818.7618
+        }
+      },
+      "limitation_note": "Gradual wear progression; full tracking without 0% saturation"
+    },
+    {
+      "condition": "Cond 2 (2250 RPM, 11 kN)",
+      "folder": "37.5Hz11kN",
+      "rpm": 2250,
+      "resonance_band": [
+        4000,
+        8000
+      ],
+      "bearing": "Bearing2_3",
+      "ground_truth": "Cage",
+      "n_total": 533,
+      "n_baseline": 79,
+      "rms_first": 128,
+      "rms_lead_min": 405,
+      "v3_h_first": 96,
+      "v3_h_lead_min": 437,
+      "lead_gain_h_vs_rms_min": 32,
+      "v3_dual_first": 96,
+      "v3_dual_lead_min": 437,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 94.84,
+      "hi_monotonicity_all": 0.026,
+      "hi_monotonicity_post": 0.055,
+      "hi_spearman_rho": -0.94,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 4.5,
+      "late_dominant_fault": "Cage_Defect_FTF",
+      "late_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 125,
+        "lead_5d_min": 408
+      },
+      "lead_diff_5d_minus_7d": -29,
+      "onset_contributions": {
+        "snapshot": 96,
+        "t2_norm": 0.174,
+        "q_norm": 1.178,
+        "health_score": 91.8,
+        "dominant_fault": "None",
+        "top_t2_feature": "Skewness",
+        "top_q_feature": "1X Amp",
+        "t2_contrib_pct": {
+          "RMS": 0.87,
+          "Kurtosis": 5.79,
+          "Crest Factor": 3.25,
+          "Skewness": 49.56,
+          "1X Amp": 5.31,
+          "2X Amp": 32.61,
+          "HF Band RMS": 2.61
+        },
+        "q_contrib_pct": {
+          "RMS": 23.05,
+          "Kurtosis": 0.54,
+          "Crest Factor": 0.66,
+          "Skewness": 0.25,
+          "1X Amp": 34.94,
+          "2X Amp": 24.65,
+          "HF Band RMS": 15.91
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0015,
+          "Kurtosis": 0.01,
+          "Crest Factor": 0.0056,
+          "Skewness": 0.086,
+          "1X Amp": 0.0092,
+          "2X Amp": 0.0566,
+          "HF Band RMS": 0.0045
+        },
+        "q_norm_contrib": {
+          "RMS": 0.2716,
+          "Kurtosis": 0.0064,
+          "Crest Factor": 0.0077,
+          "Skewness": 0.0029,
+          "1X Amp": 0.4116,
+          "2X Amp": 0.2904,
+          "HF Band RMS": 0.1875
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 532,
+        "t2_norm": 284.788,
+        "q_norm": 4954.498,
+        "health_score": 4.6,
+        "dominant_fault": "Cage_Defect_FTF",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 25.34,
+          "Kurtosis": 3.83,
+          "Crest Factor": 3.88,
+          "Skewness": 17.05,
+          "1X Amp": 11.92,
+          "2X Amp": 13.67,
+          "HF Band RMS": 24.32
+        },
+        "q_contrib_pct": {
+          "RMS": 48.53,
+          "Kurtosis": 0.41,
+          "Crest Factor": 0.72,
+          "Skewness": 0.26,
+          "1X Amp": 30.68,
+          "2X Amp": 18.39,
+          "HF Band RMS": 1.01
+        },
+        "t2_norm_contrib": {
+          "RMS": 72.1761,
+          "Kurtosis": 10.9124,
+          "Crest Factor": 11.0372,
+          "Skewness": 48.5468,
+          "1X Amp": 33.9473,
+          "2X Amp": 38.9194,
+          "HF Band RMS": 69.2483
+        },
+        "q_norm_contrib": {
+          "RMS": 2404.4241,
+          "Kurtosis": 20.3283,
+          "Crest Factor": 35.88,
+          "Skewness": 12.9308,
+          "1X Amp": 1519.8372,
+          "2X Amp": 911.2807,
+          "HF Band RMS": 49.8171
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +32m ahead of RMS"
+    },
+    {
+      "condition": "Cond 2 (2250 RPM, 11 kN)",
+      "folder": "37.5Hz11kN",
+      "rpm": 2250,
+      "resonance_band": [
+        4000,
+        8000
+      ],
+      "bearing": "Bearing2_4",
+      "ground_truth": "Outer race",
+      "n_total": 42,
+      "n_baseline": 8,
+      "rms_first": 10,
+      "rms_lead_min": 32,
+      "v3_h_first": 13,
+      "v3_h_lead_min": 29,
+      "lead_gain_h_vs_rms_min": -3,
+      "v3_dual_first": 13,
+      "v3_dual_lead_min": 29,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 96.46,
+      "hi_monotonicity_all": 0.512,
+      "hi_monotonicity_post": 0.647,
+      "hi_spearman_rho": -0.985,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 3.9,
+      "late_dominant_fault": "Inner_Race_BPFI",
+      "late_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 13,
+        "lead_5d_min": 29
+      },
+      "lead_diff_5d_minus_7d": 0,
+      "onset_contributions": {
+        "snapshot": 13,
+        "t2_norm": 0.221,
+        "q_norm": 1.769,
+        "health_score": 90.1,
+        "dominant_fault": "None",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 25.52,
+          "Kurtosis": 25.48,
+          "Crest Factor": 15.98,
+          "Skewness": 16.43,
+          "1X Amp": 2.19,
+          "2X Amp": 8.62,
+          "HF Band RMS": 5.78
+        },
+        "q_contrib_pct": {
+          "RMS": 46.75,
+          "Kurtosis": 22.31,
+          "Crest Factor": 0.93,
+          "Skewness": 0.55,
+          "1X Amp": 22.81,
+          "2X Amp": 4.84,
+          "HF Band RMS": 1.8
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0563,
+          "Kurtosis": 0.0562,
+          "Crest Factor": 0.0353,
+          "Skewness": 0.0363,
+          "1X Amp": 0.0048,
+          "2X Amp": 0.019,
+          "HF Band RMS": 0.0128
+        },
+        "q_norm_contrib": {
+          "RMS": 0.8271,
+          "Kurtosis": 0.3948,
+          "Crest Factor": 0.0165,
+          "Skewness": 0.0097,
+          "1X Amp": 0.4036,
+          "2X Amp": 0.0857,
+          "HF Band RMS": 0.0319
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 41,
+        "t2_norm": 483.681,
+        "q_norm": 9716.565,
+        "health_score": 4.2,
+        "dominant_fault": "Inner_Race_BPFI",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 25.3,
+          "Kurtosis": 13.46,
+          "Crest Factor": 2.09,
+          "Skewness": 4.39,
+          "1X Amp": 14.83,
+          "2X Amp": 21.07,
+          "HF Band RMS": 18.85
+        },
+        "q_contrib_pct": {
+          "RMS": 65.3,
+          "Kurtosis": 7.92,
+          "Crest Factor": 1.41,
+          "Skewness": 5.8,
+          "1X Amp": 10.47,
+          "2X Amp": 8.76,
+          "HF Band RMS": 0.33
+        },
+        "t2_norm_contrib": {
+          "RMS": 122.3912,
+          "Kurtosis": 65.0872,
+          "Crest Factor": 10.1314,
+          "Skewness": 21.2507,
+          "1X Amp": 71.7173,
+          "2X Amp": 101.9051,
+          "HF Band RMS": 91.198
+        },
+        "q_norm_contrib": {
+          "RMS": 6345.2286,
+          "Kurtosis": 769.9824,
+          "Crest Factor": 137.1294,
+          "Skewness": 563.3038,
+          "1X Amp": 1017.3198,
+          "2X Amp": 851.6228,
+          "HF Band RMS": 31.9779
+        }
+      },
+      "limitation_note": "Rapid/abrupt degradation where RMS rises almost simultaneously"
+    },
+    {
+      "condition": "Cond 2 (2250 RPM, 11 kN)",
+      "folder": "37.5Hz11kN",
+      "rpm": 2250,
+      "resonance_band": [
+        4000,
+        8000
+      ],
+      "bearing": "Bearing2_5",
+      "ground_truth": "Outer race",
+      "n_total": 339,
+      "n_baseline": 50,
+      "rms_first": 122,
+      "rms_lead_min": 217,
+      "v3_h_first": 123,
+      "v3_h_lead_min": 216,
+      "lead_gain_h_vs_rms_min": -1,
+      "v3_dual_first": 102,
+      "v3_dual_lead_min": 237,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 95.65,
+      "hi_monotonicity_all": 0.154,
+      "hi_monotonicity_post": 0.228,
+      "hi_spearman_rho": -0.971,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 5.9,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 56,
+        "lead_5d_min": 283
+      },
+      "lead_diff_5d_minus_7d": 67,
+      "onset_contributions": {
+        "snapshot": 123,
+        "t2_norm": 1.435,
+        "q_norm": 11.673,
+        "health_score": 50.9,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "Kurtosis",
+        "top_q_feature": "1X Amp",
+        "t2_contrib_pct": {
+          "RMS": 5.43,
+          "Kurtosis": 60.1,
+          "Crest Factor": 5.09,
+          "Skewness": 21.17,
+          "1X Amp": 0.69,
+          "2X Amp": 4.55,
+          "HF Band RMS": 2.97
+        },
+        "q_contrib_pct": {
+          "RMS": 14.48,
+          "Kurtosis": 5.5,
+          "Crest Factor": 0.04,
+          "Skewness": 1.14,
+          "1X Amp": 31.98,
+          "2X Amp": 20.46,
+          "HF Band RMS": 26.4
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0779,
+          "Kurtosis": 0.8626,
+          "Crest Factor": 0.0731,
+          "Skewness": 0.3038,
+          "1X Amp": 0.01,
+          "2X Amp": 0.0652,
+          "HF Band RMS": 0.0426
+        },
+        "q_norm_contrib": {
+          "RMS": 1.6901,
+          "Kurtosis": 0.6425,
+          "Crest Factor": 0.0045,
+          "Skewness": 0.1329,
+          "1X Amp": 3.7326,
+          "2X Amp": 2.3887,
+          "HF Band RMS": 3.0819
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 338,
+        "t2_norm": 441.009,
+        "q_norm": 3217.039,
+        "health_score": 6.0,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "HF Band RMS",
+        "top_q_feature": "1X Amp",
+        "t2_contrib_pct": {
+          "RMS": 18.98,
+          "Kurtosis": 28.24,
+          "Crest Factor": 0.18,
+          "Skewness": 0.33,
+          "1X Amp": 14.09,
+          "2X Amp": 7.1,
+          "HF Band RMS": 31.07
+        },
+        "q_contrib_pct": {
+          "RMS": 21.32,
+          "Kurtosis": 4.41,
+          "Crest Factor": 0.0,
+          "Skewness": 0.72,
+          "1X Amp": 42.23,
+          "2X Amp": 12.33,
+          "HF Band RMS": 18.98
+        },
+        "t2_norm_contrib": {
+          "RMS": 83.7217,
+          "Kurtosis": 124.5226,
+          "Crest Factor": 0.803,
+          "Skewness": 1.4674,
+          "1X Amp": 62.1484,
+          "2X Amp": 31.3257,
+          "HF Band RMS": 137.0198
+        },
+        "q_norm_contrib": {
+          "RMS": 685.726,
+          "Kurtosis": 141.9862,
+          "Crest Factor": 0.1594,
+          "Skewness": 23.0035,
+          "1X Amp": 1358.6826,
+          "2X Amp": 396.7874,
+          "HF Band RMS": 610.6938
+        }
+      },
+      "limitation_note": "Rapid/abrupt degradation where RMS rises almost simultaneously; Vertical axis detected +21m earlier (#102)"
+    },
+    {
+      "condition": "Cond 3 (2400 RPM, 10 kN)",
+      "folder": "40Hz10kN",
+      "rpm": 2400,
+      "resonance_band": [
+        2000,
+        6000
+      ],
+      "bearing": "Bearing3_1",
+      "ground_truth": "Outer race",
+      "n_total": 2538,
+      "n_baseline": 380,
+      "rms_first": 2342,
+      "rms_lead_min": 196,
+      "v3_h_first": 465,
+      "v3_h_lead_min": 2073,
+      "lead_gain_h_vs_rms_min": 1877,
+      "v3_dual_first": 465,
+      "v3_dual_lead_min": 2073,
+      "in_sample_far_h_pct": 3.16,
+      "in_sample_far_dual_pct": 3.16,
+      "oos_cross_bearing_far_pct": 98.81,
+      "hi_monotonicity_all": 0.018,
+      "hi_monotonicity_post": 0.002,
+      "hi_spearman_rho": -0.975,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 3.7,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [],
+      "ablation_5d": {
+        "far_5d_pct": 2.37,
+        "first_5d": 400,
+        "lead_5d_min": 2138
+      },
+      "lead_diff_5d_minus_7d": 65,
+      "onset_contributions": {
+        "snapshot": 465,
+        "t2_norm": 0.792,
+        "q_norm": 1.707,
+        "health_score": 91.1,
+        "dominant_fault": "None",
+        "top_t2_feature": "Crest Factor",
+        "top_q_feature": "2X Amp",
+        "t2_contrib_pct": {
+          "RMS": 1.82,
+          "Kurtosis": 20.53,
+          "Crest Factor": 43.59,
+          "Skewness": 0.21,
+          "1X Amp": 27.83,
+          "2X Amp": 5.71,
+          "HF Band RMS": 0.3
+        },
+        "q_contrib_pct": {
+          "RMS": 10.03,
+          "Kurtosis": 15.85,
+          "Crest Factor": 2.21,
+          "Skewness": 2.45,
+          "1X Amp": 27.48,
+          "2X Amp": 40.46,
+          "HF Band RMS": 1.53
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0144,
+          "Kurtosis": 0.1626,
+          "Crest Factor": 0.3452,
+          "Skewness": 0.0017,
+          "1X Amp": 0.2204,
+          "2X Amp": 0.0452,
+          "HF Band RMS": 0.0024
+        },
+        "q_norm_contrib": {
+          "RMS": 0.1712,
+          "Kurtosis": 0.2705,
+          "Crest Factor": 0.0377,
+          "Skewness": 0.0418,
+          "1X Amp": 0.469,
+          "2X Amp": 0.6904,
+          "HF Band RMS": 0.026
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 2537,
+        "t2_norm": 7590.386,
+        "q_norm": 16194.134,
+        "health_score": 3.9,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "HF Band RMS",
+        "t2_contrib_pct": {
+          "RMS": 57.04,
+          "Kurtosis": 1.44,
+          "Crest Factor": 0.57,
+          "Skewness": 7.21,
+          "1X Amp": 3.48,
+          "2X Amp": 0.18,
+          "HF Band RMS": 30.08
+        },
+        "q_contrib_pct": {
+          "RMS": 38.34,
+          "Kurtosis": 6.37,
+          "Crest Factor": 1.0,
+          "Skewness": 0.77,
+          "1X Amp": 12.87,
+          "2X Amp": 1.28,
+          "HF Band RMS": 39.37
+        },
+        "t2_norm_contrib": {
+          "RMS": 4329.6463,
+          "Kurtosis": 109.2046,
+          "Crest Factor": 43.2228,
+          "Skewness": 547.0979,
+          "1X Amp": 263.8802,
+          "2X Amp": 13.9689,
+          "HF Band RMS": 2283.3648
+        },
+        "q_norm_contrib": {
+          "RMS": 6208.1509,
+          "Kurtosis": 1031.7708,
+          "Crest Factor": 162.0344,
+          "Skewness": 125.3707,
+          "1X Amp": 2083.7162,
+          "2X Amp": 207.2635,
+          "HF Band RMS": 6375.8275
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +1877m ahead of RMS"
+    },
+    {
+      "condition": "Cond 3 (2400 RPM, 10 kN)",
+      "folder": "40Hz10kN",
+      "rpm": 2400,
+      "resonance_band": [
+        2000,
+        6000
+      ],
+      "bearing": "Bearing3_2",
+      "ground_truth": "Inner, ball, cage, outer",
+      "n_total": 2496,
+      "n_baseline": 374,
+      "rms_first": 614,
+      "rms_lead_min": 1882,
+      "v3_h_first": 428,
+      "v3_h_lead_min": 2068,
+      "lead_gain_h_vs_rms_min": 186,
+      "v3_dual_first": 428,
+      "v3_dual_lead_min": 2068,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 98.82,
+      "hi_monotonicity_all": 0.057,
+      "hi_monotonicity_post": 0.033,
+      "hi_spearman_rho": -0.934,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 13.9,
+      "late_dominant_fault": "Inner_Race_BPFI",
+      "late_secondary_faults": [
+        "Outer_Race_BPFO"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 1.07,
+        "first_5d": 1033,
+        "lead_5d_min": 1463
+      },
+      "lead_diff_5d_minus_7d": -605,
+      "onset_contributions": {
+        "snapshot": 428,
+        "t2_norm": 0.553,
+        "q_norm": 1.304,
+        "health_score": 91.1,
+        "dominant_fault": "Rolling_Element_BSF",
+        "top_t2_feature": "Skewness",
+        "top_q_feature": "2X Amp",
+        "t2_contrib_pct": {
+          "RMS": 4.55,
+          "Kurtosis": 17.71,
+          "Crest Factor": 0.01,
+          "Skewness": 43.97,
+          "1X Amp": 3.38,
+          "2X Amp": 0.73,
+          "HF Band RMS": 29.65
+        },
+        "q_contrib_pct": {
+          "RMS": 5.37,
+          "Kurtosis": 2.48,
+          "Crest Factor": 0.15,
+          "Skewness": 1.76,
+          "1X Amp": 29.95,
+          "2X Amp": 48.35,
+          "HF Band RMS": 11.94
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0252,
+          "Kurtosis": 0.098,
+          "Crest Factor": 0.0,
+          "Skewness": 0.2432,
+          "1X Amp": 0.0187,
+          "2X Amp": 0.0041,
+          "HF Band RMS": 0.164
+        },
+        "q_norm_contrib": {
+          "RMS": 0.07,
+          "Kurtosis": 0.0323,
+          "Crest Factor": 0.002,
+          "Skewness": 0.0229,
+          "1X Amp": 0.3905,
+          "2X Amp": 0.6303,
+          "HF Band RMS": 0.1557
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 2495,
+        "t2_norm": 337.14,
+        "q_norm": 77.329,
+        "health_score": 14.6,
+        "dominant_fault": "Inner_Race_BPFI",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "Kurtosis",
+        "t2_contrib_pct": {
+          "RMS": 77.2,
+          "Kurtosis": 1.22,
+          "Crest Factor": 1.4,
+          "Skewness": 0.17,
+          "1X Amp": 0.02,
+          "2X Amp": 0.32,
+          "HF Band RMS": 19.68
+        },
+        "q_contrib_pct": {
+          "RMS": 10.8,
+          "Kurtosis": 36.15,
+          "Crest Factor": 13.69,
+          "Skewness": 0.19,
+          "1X Amp": 3.79,
+          "2X Amp": 0.15,
+          "HF Band RMS": 35.22
+        },
+        "t2_norm_contrib": {
+          "RMS": 260.2663,
+          "Kurtosis": 4.0979,
+          "Crest Factor": 4.7263,
+          "Skewness": 0.5635,
+          "1X Amp": 0.0613,
+          "2X Amp": 1.0893,
+          "HF Band RMS": 66.3356
+        },
+        "q_norm_contrib": {
+          "RMS": 8.3509,
+          "Kurtosis": 27.9584,
+          "Crest Factor": 10.5889,
+          "Skewness": 0.1506,
+          "1X Amp": 2.9298,
+          "2X Amp": 0.1139,
+          "HF Band RMS": 27.2371
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +186m ahead of RMS"
+    },
+    {
+      "condition": "Cond 3 (2400 RPM, 10 kN)",
+      "folder": "40Hz10kN",
+      "rpm": 2400,
+      "resonance_band": [
+        2000,
+        6000
+      ],
+      "bearing": "Bearing3_3",
+      "ground_truth": "Inner race",
+      "n_total": 371,
+      "n_baseline": 55,
+      "rms_first": 342,
+      "rms_lead_min": 29,
+      "v3_h_first": 106,
+      "v3_h_lead_min": 265,
+      "lead_gain_h_vs_rms_min": 236,
+      "v3_dual_first": 64,
+      "v3_dual_lead_min": 307,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 99.2,
+      "hi_monotonicity_all": 0.041,
+      "hi_monotonicity_post": 0.003,
+      "hi_spearman_rho": -0.9,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 8.0,
+      "late_dominant_fault": "Cage_Defect_FTF",
+      "late_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF",
+        "Misalignment_2X_RPM"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 182,
+        "lead_5d_min": 189
+      },
+      "lead_diff_5d_minus_7d": -76,
+      "onset_contributions": {
+        "snapshot": 106,
+        "t2_norm": 0.409,
+        "q_norm": 1.578,
+        "health_score": 90.4,
+        "dominant_fault": "None",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "Kurtosis",
+        "t2_contrib_pct": {
+          "RMS": 11.96,
+          "Kurtosis": 0.06,
+          "Crest Factor": 3.81,
+          "Skewness": 23.05,
+          "1X Amp": 0.45,
+          "2X Amp": 36.59,
+          "HF Band RMS": 24.07
+        },
+        "q_contrib_pct": {
+          "RMS": 5.17,
+          "Kurtosis": 23.81,
+          "Crest Factor": 22.7,
+          "Skewness": 19.3,
+          "1X Amp": 20.94,
+          "2X Amp": 0.5,
+          "HF Band RMS": 7.58
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0489,
+          "Kurtosis": 0.0002,
+          "Crest Factor": 0.0156,
+          "Skewness": 0.0942,
+          "1X Amp": 0.0018,
+          "2X Amp": 0.1495,
+          "HF Band RMS": 0.0984
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0816,
+          "Kurtosis": 0.3757,
+          "Crest Factor": 0.3582,
+          "Skewness": 0.3044,
+          "1X Amp": 0.3303,
+          "2X Amp": 0.0079,
+          "HF Band RMS": 0.1195
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 370,
+        "t2_norm": 900.098,
+        "q_norm": 1256.866,
+        "health_score": 8.0,
+        "dominant_fault": "Cage_Defect_FTF",
+        "top_t2_feature": "RMS",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 48.87,
+          "Kurtosis": 0.41,
+          "Crest Factor": 0.38,
+          "Skewness": 0.01,
+          "1X Amp": 0.05,
+          "2X Amp": 5.94,
+          "HF Band RMS": 44.33
+        },
+        "q_contrib_pct": {
+          "RMS": 50.59,
+          "Kurtosis": 0.07,
+          "Crest Factor": 0.05,
+          "Skewness": 0.0,
+          "1X Amp": 0.0,
+          "2X Amp": 2.54,
+          "HF Band RMS": 46.75
+        },
+        "t2_norm_contrib": {
+          "RMS": 439.8997,
+          "Kurtosis": 3.7234,
+          "Crest Factor": 3.3958,
+          "Skewness": 0.1326,
+          "1X Amp": 0.4524,
+          "2X Amp": 53.4355,
+          "HF Band RMS": 399.058
+        },
+        "q_norm_contrib": {
+          "RMS": 635.79,
+          "Kurtosis": 0.9123,
+          "Crest Factor": 0.647,
+          "Skewness": 0.0226,
+          "1X Amp": 0.008,
+          "2X Amp": 31.9073,
+          "HF Band RMS": 587.5783
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +236m ahead of RMS; Vertical axis detected +42m earlier (#64)"
+    },
+    {
+      "condition": "Cond 3 (2400 RPM, 10 kN)",
+      "folder": "40Hz10kN",
+      "rpm": 2400,
+      "resonance_band": [
+        2000,
+        6000
+      ],
+      "bearing": "Bearing3_4",
+      "ground_truth": "Inner race",
+      "n_total": 1515,
+      "n_baseline": 227,
+      "rms_first": 1418,
+      "rms_lead_min": 97,
+      "v3_h_first": 274,
+      "v3_h_lead_min": 1241,
+      "lead_gain_h_vs_rms_min": 1144,
+      "v3_dual_first": 274,
+      "v3_dual_lead_min": 1241,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 99.03,
+      "hi_monotonicity_all": 0.059,
+      "hi_monotonicity_post": 0.033,
+      "hi_spearman_rho": -0.755,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 3.5,
+      "late_dominant_fault": "Inner_Race_BPFI",
+      "late_secondary_faults": [
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF",
+        "Unbalance_1X_RPM",
+        "Misalignment_2X_RPM"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 1.76,
+        "first_5d": 332,
+        "lead_5d_min": 1183
+      },
+      "lead_diff_5d_minus_7d": -58,
+      "onset_contributions": {
+        "snapshot": 274,
+        "t2_norm": 1.427,
+        "q_norm": 0.123,
+        "health_score": 91.2,
+        "dominant_fault": "Unbalance_1X_RPM",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "Kurtosis",
+        "t2_contrib_pct": {
+          "RMS": 3.33,
+          "Kurtosis": 1.82,
+          "Crest Factor": 2.29,
+          "Skewness": 1.56,
+          "1X Amp": 25.75,
+          "2X Amp": 54.54,
+          "HF Band RMS": 10.71
+        },
+        "q_contrib_pct": {
+          "RMS": 15.63,
+          "Kurtosis": 40.13,
+          "Crest Factor": 0.51,
+          "Skewness": 1.72,
+          "1X Amp": 17.03,
+          "2X Amp": 0.19,
+          "HF Band RMS": 24.79
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.0476,
+          "Kurtosis": 0.026,
+          "Crest Factor": 0.0326,
+          "Skewness": 0.0223,
+          "1X Amp": 0.3675,
+          "2X Amp": 0.7786,
+          "HF Band RMS": 0.1528
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0192,
+          "Kurtosis": 0.0493,
+          "Crest Factor": 0.0006,
+          "Skewness": 0.0021,
+          "1X Amp": 0.0209,
+          "2X Amp": 0.0002,
+          "HF Band RMS": 0.0304
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 1514,
+        "t2_norm": 887.433,
+        "q_norm": 15555.745,
+        "health_score": 3.3,
+        "dominant_fault": "Inner_Race_BPFI",
+        "top_t2_feature": "1X Amp",
+        "top_q_feature": "RMS",
+        "t2_contrib_pct": {
+          "RMS": 9.58,
+          "Kurtosis": 3.32,
+          "Crest Factor": 6.81,
+          "Skewness": 12.76,
+          "1X Amp": 27.58,
+          "2X Amp": 20.78,
+          "HF Band RMS": 19.17
+        },
+        "q_contrib_pct": {
+          "RMS": 35.15,
+          "Kurtosis": 6.04,
+          "Crest Factor": 8.3,
+          "Skewness": 0.61,
+          "1X Amp": 29.01,
+          "2X Amp": 1.4,
+          "HF Band RMS": 19.49
+        },
+        "t2_norm_contrib": {
+          "RMS": 85.0457,
+          "Kurtosis": 29.5013,
+          "Crest Factor": 60.4165,
+          "Skewness": 113.2133,
+          "1X Amp": 244.7781,
+          "2X Amp": 184.392,
+          "HF Band RMS": 170.0861
+        },
+        "q_norm_contrib": {
+          "RMS": 5467.8485,
+          "Kurtosis": 939.2184,
+          "Crest Factor": 1291.3391,
+          "Skewness": 95.4712,
+          "1X Amp": 4512.1763,
+          "2X Amp": 218.532,
+          "HF Band RMS": 3031.1593
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +1144m ahead of RMS"
+    },
+    {
+      "condition": "Cond 3 (2400 RPM, 10 kN)",
+      "folder": "40Hz10kN",
+      "rpm": 2400,
+      "resonance_band": [
+        2000,
+        6000
+      ],
+      "bearing": "Bearing3_5",
+      "ground_truth": "Outer race",
+      "n_total": 114,
+      "n_baseline": 17,
+      "rms_first": 72,
+      "rms_lead_min": 42,
+      "v3_h_first": 34,
+      "v3_h_lead_min": 80,
+      "lead_gain_h_vs_rms_min": 38,
+      "v3_dual_first": 20,
+      "v3_dual_lead_min": 94,
+      "in_sample_far_h_pct": 0.0,
+      "in_sample_far_dual_pct": 0.0,
+      "oos_cross_bearing_far_pct": 99.23,
+      "hi_monotonicity_all": 0.018,
+      "hi_monotonicity_post": 0.031,
+      "hi_spearman_rho": -0.929,
+      "hi_zero_sat_frames": 0,
+      "final_hi_pct": 43.6,
+      "late_dominant_fault": "Outer_Race_BPFO",
+      "late_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "ablation_5d": {
+        "far_5d_pct": 0.0,
+        "first_5d": 33,
+        "lead_5d_min": 81
+      },
+      "lead_diff_5d_minus_7d": 1,
+      "onset_contributions": {
+        "snapshot": 34,
+        "t2_norm": 0.867,
+        "q_norm": 1.783,
+        "health_score": 81.4,
+        "dominant_fault": "Inner_Race_BPFI",
+        "top_t2_feature": "Skewness",
+        "top_q_feature": "HF Band RMS",
+        "t2_contrib_pct": {
+          "RMS": 23.21,
+          "Kurtosis": 1.14,
+          "Crest Factor": 0.12,
+          "Skewness": 48.72,
+          "1X Amp": 2.18,
+          "2X Amp": 13.53,
+          "HF Band RMS": 11.09
+        },
+        "q_contrib_pct": {
+          "RMS": 1.96,
+          "Kurtosis": 0.39,
+          "Crest Factor": 1.85,
+          "Skewness": 0.05,
+          "1X Amp": 1.07,
+          "2X Amp": 31.75,
+          "HF Band RMS": 62.92
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.2012,
+          "Kurtosis": 0.0099,
+          "Crest Factor": 0.0011,
+          "Skewness": 0.4224,
+          "1X Amp": 0.0189,
+          "2X Amp": 0.1173,
+          "HF Band RMS": 0.0962
+        },
+        "q_norm_contrib": {
+          "RMS": 0.035,
+          "Kurtosis": 0.0069,
+          "Crest Factor": 0.0331,
+          "Skewness": 0.0009,
+          "1X Amp": 0.0191,
+          "2X Amp": 0.5662,
+          "HF Band RMS": 1.1219
+        }
+      },
+      "severe_contributions": {
+        "snapshot": 113,
+        "t2_norm": 2.096,
+        "q_norm": 6.752,
+        "health_score": 46.6,
+        "dominant_fault": "Outer_Race_BPFO",
+        "top_t2_feature": "2X Amp",
+        "top_q_feature": "HF Band RMS",
+        "t2_contrib_pct": {
+          "RMS": 23.5,
+          "Kurtosis": 6.52,
+          "Crest Factor": 4.21,
+          "Skewness": 12.27,
+          "1X Amp": 0.14,
+          "2X Amp": 32.86,
+          "HF Band RMS": 20.5
+        },
+        "q_contrib_pct": {
+          "RMS": 0.13,
+          "Kurtosis": 2.17,
+          "Crest Factor": 1.12,
+          "Skewness": 0.64,
+          "1X Amp": 1.3,
+          "2X Amp": 42.18,
+          "HF Band RMS": 52.46
+        },
+        "t2_norm_contrib": {
+          "RMS": 0.4927,
+          "Kurtosis": 0.1366,
+          "Crest Factor": 0.0883,
+          "Skewness": 0.2573,
+          "1X Amp": 0.003,
+          "2X Amp": 0.6887,
+          "HF Band RMS": 0.4297
+        },
+        "q_norm_contrib": {
+          "RMS": 0.0087,
+          "Kurtosis": 0.1467,
+          "Crest Factor": 0.0755,
+          "Skewness": 0.0434,
+          "1X Amp": 0.0881,
+          "2X Amp": 2.8478,
+          "HF Band RMS": 3.5419
+        }
+      },
+      "limitation_note": "Gradual early modulation caught +38m ahead of RMS; Vertical axis detected +14m earlier (#20)"
+    }
+  ]
+}

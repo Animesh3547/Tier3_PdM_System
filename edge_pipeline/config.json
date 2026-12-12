@@ -10,5 +10,22 @@
     "roller_diameter": 7.92,
     "pitch_diameter": 34.55,
     "contact_angle": 0
+  },
+  "condition_presets": {
+    "35Hz12kN": {
+      "rpm": 2100,
+      "load_kn": 12,
+      "resonance_band": [8000, 12400]
+    },
+    "37.5Hz11kN": {
+      "rpm": 2250,
+      "load_kn": 11,
+      "resonance_band": [4000, 8000]
+    },
+    "40Hz10kN": {
+      "rpm": 2400,
+      "load_kn": 10,
+      "resonance_band": [2000, 6000]
+    }
   }
 }

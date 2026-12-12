@@ -90,49 +90,102 @@ class KinematicPhysicsEngine:
         return freqs, times, power_db
 
     @staticmethod
-    def _band_energy(xf: np.ndarray, yf: np.ndarray, target_freqs: list[float], tol_hz: float) -> float:
-        """Sum squared spectral amplitudes within ±tol_hz around each target frequency."""
+    def _band_energy_windows(
+        xf: np.ndarray,
+        yf: np.ndarray,
+        freq_windows: list[tuple[float, float]],
+    ) -> float:
+        """Sum squared spectral amplitudes within non-overlapping (f0, half_width) windows."""
         energy = 0.0
-        for f0 in target_freqs:
+        for f0, half_w in freq_windows:
             if f0 <= 0 or f0 >= xf[-1]:
                 continue
-            mask = np.abs(xf - f0) <= tol_hz
+            mask = np.abs(xf - f0) <= half_w
             if np.any(mask):
                 energy += float(np.sum(yf[mask] ** 2))
         return energy
+
+    def get_fault_frequency_windows(
+        self,
+        tolerance_hz: float = 2.5,
+        slip_tol_pct: float = 0.02,
+        max_tol_hz: float = 3.5,
+    ) -> dict[str, list[tuple[float, float]]]:
+        """
+        Return per-class (center_hz, half_width_hz) windows guaranteed not to overlap
+        any distinct bearing fault class's tracked frequency.
+        """
+        bearing_targets: dict[str, list[float]] = {
+            "Outer_Race_BPFO": [self.bpfo, 2.0 * self.bpfo, 3.0 * self.bpfo],
+            "Inner_Race_BPFI": [
+                self.bpfi,
+                2.0 * self.bpfi,
+                3.0 * self.bpfi,
+                self.bpfi - self.shaft_hz,
+                self.bpfi + self.shaft_hz,
+            ],
+            "Cage_Defect_FTF": [self.ftf, 2.0 * self.ftf],
+            "Rolling_Element_BSF": [self.bsf, 2.0 * self.bsf],
+        }
+
+        windows: dict[str, list[tuple[float, float]]] = {}
+        for cls_name, freqs in bearing_targets.items():
+            other_freqs = [
+                f for other_cls, other_list in bearing_targets.items() if other_cls != cls_name for f in other_list
+            ]
+            cls_wins = []
+            for f0 in freqs:
+                req = min(max(tolerance_hz, slip_tol_pct * f0), max_tol_hz) if slip_tol_pct > 0.0 else min(tolerance_hz, max_tol_hz)
+                nearest_gap = min(abs(f0 - f_other) for f_other in other_freqs)
+                eff_tol = min(req, 0.45 * nearest_gap)
+                cls_wins.append((float(f0), float(eff_tol)))
+            windows[cls_name] = cls_wins
+
+        # Shaft harmonics on raw FFT spectrum (kept disjoint from each other)
+        for cls_name, f0 in (("Unbalance_1X_RPM", self.harmonic_1x), ("Misalignment_2X_RPM", self.harmonic_2x)):
+            req = min(max(tolerance_hz, slip_tol_pct * f0), max_tol_hz) if slip_tol_pct > 0.0 else min(tolerance_hz, max_tol_hz)
+            other = self.harmonic_2x if cls_name == "Unbalance_1X_RPM" else self.harmonic_1x
+            eff_tol = min(req, 0.45 * abs(f0 - other))
+            windows[cls_name] = [(float(f0), float(eff_tol))]
+
+        return windows
 
     def extract_kinematic_energies(
         self,
         raw_signal: np.ndarray,
         tolerance_hz: float = 2.5,
+        slip_tol_pct: float = 0.02,
+        max_tol_hz: float = 3.5,
     ) -> dict[str, float]:
         """Extract narrow-band energy around bearing fault harmonics/sidebands and shaft harmonics."""
         env_xf, env_yf = self._envelope_spectrum(raw_signal)
         raw_xf, raw_yf = self._raw_spectrum(raw_signal)
-
-        bpfi_targets = [
-            self.bpfi,
-            2.0 * self.bpfi,
-            3.0 * self.bpfi,
-            self.bpfi - self.shaft_hz,
-            self.bpfi + self.shaft_hz,
-        ]
+        wins = self.get_fault_frequency_windows(
+            tolerance_hz=tolerance_hz, slip_tol_pct=slip_tol_pct, max_tol_hz=max_tol_hz
+        )
         return {
-            "Outer_Race_BPFO": self._band_energy(
-                env_xf, env_yf, [self.bpfo, 2.0 * self.bpfo, 3.0 * self.bpfo], tolerance_hz
-            ),
-            "Inner_Race_BPFI": self._band_energy(env_xf, env_yf, bpfi_targets, tolerance_hz),
-            "Cage_Defect_FTF": self._band_energy(env_xf, env_yf, [self.ftf, 2.0 * self.ftf], tolerance_hz),
-            "Rolling_Element_BSF": self._band_energy(
-                env_xf, env_yf, [self.bsf, 2.0 * self.bsf], tolerance_hz
-            ),
-            "Unbalance_1X_RPM": self._band_energy(raw_xf, raw_yf, [self.harmonic_1x], tolerance_hz),
-            "Misalignment_2X_RPM": self._band_energy(raw_xf, raw_yf, [self.harmonic_2x], tolerance_hz),
+            "Outer_Race_BPFO": self._band_energy_windows(env_xf, env_yf, wins["Outer_Race_BPFO"]),
+            "Inner_Race_BPFI": self._band_energy_windows(env_xf, env_yf, wins["Inner_Race_BPFI"]),
+            "Cage_Defect_FTF": self._band_energy_windows(env_xf, env_yf, wins["Cage_Defect_FTF"]),
+            "Rolling_Element_BSF": self._band_energy_windows(env_xf, env_yf, wins["Rolling_Element_BSF"]),
+            "Unbalance_1X_RPM": self._band_energy_windows(raw_xf, raw_yf, wins["Unbalance_1X_RPM"]),
+            "Misalignment_2X_RPM": self._band_energy_windows(raw_xf, raw_yf, wins["Misalignment_2X_RPM"]),
         }
 
-    def calibrate_baseline(self, baseline_signals: list[np.ndarray], tolerance_hz: float = 2.5) -> dict[str, float]:
+    def calibrate_baseline(
+        self,
+        baseline_signals: list[np.ndarray],
+        tolerance_hz: float = 2.5,
+        slip_tol_pct: float = 0.02,
+        max_tol_hz: float = 3.5,
+    ) -> dict[str, float]:
         """Record median healthy narrow-band energies for relative fault attribution."""
-        energies = [self.extract_kinematic_energies(sig, tolerance_hz=tolerance_hz) for sig in baseline_signals]
+        energies = [
+            self.extract_kinematic_energies(
+                sig, tolerance_hz=tolerance_hz, slip_tol_pct=slip_tol_pct, max_tol_hz=max_tol_hz
+            )
+            for sig in baseline_signals
+        ]
         keys = energies[0].keys()
         self.baseline_band_medians = {
             k: max(float(np.median([e[k] for e in energies])), 1e-12) for k in keys
@@ -144,12 +197,16 @@ class KinematicPhysicsEngine:
         raw_signal: np.ndarray,
         tolerance_hz: float = 2.5,
         growth_threshold: float = 3.0,
+        slip_tol_pct: float = 0.02,
+        max_tol_hz: float = 3.5,
     ) -> dict[str, Any]:
         """
         Compute narrow-band kinematic growth ratios vs. baseline and attribute active faults.
         Falls back to local median/MAD spectral peak detection if baseline is not calibrated.
         """
-        energies = self.extract_kinematic_energies(raw_signal, tolerance_hz=tolerance_hz)
+        energies = self.extract_kinematic_energies(
+            raw_signal, tolerance_hz=tolerance_hz, slip_tol_pct=slip_tol_pct, max_tol_hz=max_tol_hz
+        )
 
         if self.baseline_band_medians is not None:
             ratios = {k: float(energies[k] / self.baseline_band_medians[k]) for k in energies}
@@ -170,11 +227,13 @@ class KinematicPhysicsEngine:
             if dominant is None:
                 active_shaft = {k: ratios[k] for k in ["Unbalance_1X_RPM", "Misalignment_2X_RPM"] if flags[k]}
                 dominant = max(active_shaft, key=active_shaft.get) if active_shaft else "None"
+            secondary = [k for k, v in flags.items() if v and k != dominant]
             return {
                 "fault_flags": flags,
                 "growth_ratios": ratios,
                 "energies": energies,
                 "dominant_fault": dominant,
+                "secondary_active_faults": secondary,
             }
 
         # Fallback peak detection using robust MAD threshold (ignoring < 2 Hz DC bin)
@@ -202,11 +261,13 @@ class KinematicPhysicsEngine:
             "Unbalance_1X_RPM": any(abs(f - self.harmonic_1x) < tolerance_hz for f in raw_peak_freqs),
             "Misalignment_2X_RPM": any(abs(f - self.harmonic_2x) < tolerance_hz for f in raw_peak_freqs),
         }
+        dom = next((k for k, v in flags.items() if v), "None")
         return {
             "fault_flags": flags,
             "growth_ratios": {k: 1.0 for k in flags},
             "energies": energies,
-            "dominant_fault": next((k for k, v in flags.items() if v), "None"),
+            "dominant_fault": dom,
+            "secondary_active_faults": [k for k, v in flags.items() if v and k != dom],
         }
 
     def analyze_faults(self, raw_signal: np.ndarray, tolerance_hz: float = 2.5) -> dict[str, bool]:

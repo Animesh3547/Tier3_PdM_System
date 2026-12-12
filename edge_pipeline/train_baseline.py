@@ -9,7 +9,7 @@ from pipeline_runner import load_config, train_baseline
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Calibrate healthy baseline IsolationForest from real .csv/.mat vibration data."
+        description="Calibrate healthy baseline PCA (T^2/Q) model from real .csv/.mat vibration data."
     )
     parser.add_argument(
         "data_dir",
