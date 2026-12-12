@@ -33,6 +33,15 @@ Condition 1 (`35Hz12kN`) benchmarks exposed two concrete failure modes of simple
 
 The `edge_pipeline/` architecture processes each one-second vibration block through five deterministic stages:
 
+```mermaid
+flowchart LR
+  S["1s Vibration Block (32,768 @ 25.6 kHz)"] --> L1["Signal Integrity Gate (sensor_health.py)"]
+  L1 -->|valid| L2["7D DSP + PCA T^2 & Q Detector (anomaly_funnel.py)"]
+  L2 --> L3["3-of-5 Persistence Filter (temporal_persistence_gate.py)"]
+  L2 --> L5["EWMA Power-Law HI Tracker (health_tracker.py)"]
+  L3 -->|confirmed| L4["Hilbert Envelope Attribution (kinematic_dsp.py)"]
+```
+
 1. **Signal Integrity Gate (`sensor_health.py`):** Rejects corrupted telemetry (`NaN`/`Inf`, flatline variance $< 10^{-8}$, rail clipping $> 50.0\text{ g}$, DC bias $> 25.0\text{ g}$) and resets persistence buffers before corrupt blocks enter statistical memory.
 2. **PCA Statistical Anomaly Detector (`anomaly_funnel.py`):** Standardizes 7D descriptors $[\text{RMS}, \text{Kurtosis}, \text{Crest Factor}, \text{Skewness}, \text{1X}, \text{2X}, \text{HF Band RMS}]^T$ against baseline $(\boldsymbol{\mu}, \boldsymbol{\sigma})$ and monitors Hotelling's $T^2$ and Jackson–Mudholkar $Q$:
    $$T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad Q = \lVert \mathbf{z} - \mathbf{P}\mathbf{P}^T\mathbf{z} \rVert_2^2 \le Q_{\lim}, \qquad S = \sqrt{\frac{1}{2}\left[\left(\frac{T^2}{T^2_{\lim}}\right)^2 + \left(\frac{Q}{Q_{\lim}}\right)^2\right]}$$
@@ -104,6 +113,8 @@ To isolate algorithmic performance from legacy V1 scaling bugs, all Condition 1 
 | `Bearing3_4` | 1241m (Horiz.) | 0.0% | 99.0% | 0.03 | -0.755 | 1183m (-58m) |
 | `Bearing3_5` | 94m (Vert. +14m) | 0.0% | 99.2% | 0.03 | -0.929 | 81m (+1m) |
 
+![Full 15-Bearing Lead Time Summary](benchmarks/phase3_results/summary_15bearings_leads.png)
+
 </details>
 
 ### 4.3 Retrospective Offline Bands vs. Zero-Leakage Causal Auto-Band
@@ -173,7 +184,10 @@ Dropping `1X` and `2X` shaft harmonics (5D vs. 7D ablation) reduced confirmed le
 On `Bearing1_4` (Cage), broadband RMS dipped below the `0.408 g` healthy mean (`0.376 g` at `#18`, `0.385 g` at `#32`), crossing `μ + 3σ` 56 min later at `#88` (`0.492 g`), while `[8000, 12400] Hz` envelope demodulation resolved `FTF` (`13.49 Hz`) and `2×FTF` (`26.98 Hz`). On `Bearing1_5`, Vertical latched at `#11` with `0` dropouts (`1X`: `+0.31σ -> +4.50σ`, `2X`: `+1.40σ -> +3.13σ`, `Kurtosis`: `-3.94σ`), and the `±2% / 3.5 Hz` overlap guard prevented `BPFI+1X` (`207.09 Hz`) from bleeding into `2×BPFO` (`215.81 Hz`), recovering `BPFO = 39.58×` (`BPFI = 9.08×` active).
 
 ![Bearing1_4 Cage Defect Case Study](benchmarks/v2_results/case_study_bearing1_4.png)
-*Figure 5: `Bearing1_4` STFT carrier energy (top) and Hilbert envelope spectrum (bottom), verifying resolved `FTF` (`13.49 Hz`) and `2×FTF` (`26.98 Hz`) modulation spikes inside `[8000, 12400] Hz`.*
+*Figure 5a: `Bearing1_4` STFT carrier energy (top) and Hilbert envelope spectrum (bottom), verifying resolved `FTF` (`13.49 Hz`) and `2×FTF` (`26.98 Hz`) modulation spikes inside `[8000, 12400] Hz`.*
+
+![Bearing1_5 Compound Race Defect Case Study](benchmarks/v2_results/case_study_bearing1_5.png)
+*Figure 5b: `Bearing1_5` STFT and zoomed Hilbert envelope (`95–225 Hz`), verifying disjoint windows preserving `BPFO` (`107.91 Hz`, `39.58×`) alongside co-active `BPFI±1X` without `2×BPFO` spillover.*
 
 ### 5.2 Extreme-Lead Audit (`Bearing3_1`, `Bearing3_4`, `Bearing2_1`) — Drift vs. Spalling
 
