@@ -1,327 +1,118 @@
-# Machine Condition Monitoring System
+# Bearing Condition Monitoring & Fault Attribution Pipeline (Tier3_PdM_System)
 
-Domain:
-Machine Condition Monitoring
+A deterministic five-stage vibration condition monitoring and kinematic fault-attribution framework built for rolling-element bearings without small-sample deep-learning overfitting or carrier-band look-ahead leakage. Evaluated across all **15 XJTU-SY run-to-failure bearings (`9,216` `1.28 s` snapshots, Conditions 1–3)**, it executes real-time single-core CPU inference in **`20.26 ms/frame`** (`Causal Auto-Band` mode).
 
-Focus:
-Physics-Guided Predictive Maintenance
+[Full Technical Report (PDF)](others/REPORT.pdf) · [Markdown Report](REPORT.md) · [Architecture](#system-architecture) · [Quickstart](#quickstart--reproducibility)
 
-Tech Stack:
-Python, NumPy, SciPy, Scikit-Learn, Streamlit
+---
 
-Techniques:
-FFT, Envelope Analysis, Hilbert Transform,
-Bearing Kinematics, Isolation Forest
+## Scope Boundary & At-a-Glance Verified Results
 
-Status:
-Architecture Complete | Dashboard Complete |
-Validation Pending | Cloud Integration pending
+> **Scope Boundary:** Deterministic multivariate anomaly detection (PCA $T^2/Q$ + temporal persistence), analytical Hilbert-envelope kinematic attribution, and uncalibrated empirical Health Indicator (HI) trending. This system does **not** estimate Remaining Useful Life (RUL) or calibrated failure probabilities.
 
-## Overview
+| Metric | Verified Result (15 Bearings / 9,216 Snapshots) | Engineering Context / Caveat |
+| :--- | :--- | :--- |
+| **Detection Lead Gain vs. RMS ($\mu + 3\sigma$)** | **`+32.0 min`** overall median (`-3` to `+1,877 min`); **`+18.5 min`** drift-adjusted median (`-3` to `+236 min`) | Excludes 3 early `1X/2X` operating-drift runs (`Bearing3_1`, `3_4`, `2_1`); matches or lags RMS (`-3` to `+2 min`) on rapid fractures. |
+| **Causal Auto-Band Fault Attribution (`#N-1`)** | **`12 / 15` exact dominant matches** (`0 / 15` complete misses) | Matches offline condition presets (`12 / 15`) with **`0.00 min` median lead delta** and zero carrier-band look-ahead. |
+| **False Alarm Profile (3-of-5 Persistence)** | **`0.0%` in-sample calibration FAR** on `14 / 15` runs (`1.84%` Causal Auto-Band on `Bearing3_1`) | **`88.1%–99.2%` cross-bearing out-of-sample FAR** confirms per-asset baseline calibration is mandatory. |
+| **Determinism vs. Isolation Forest (Cond. 1)** | **`0 min` onset jitter** across runs (`100%` deterministic) | Same-7D `IF (c=0.05) + Persistence` showed `5–18 min` 5-seed jitter; `IF (c=0.01)` never fired on `Bearing1_1` & `1_4` due to small-$n$ tree saturation. |
+| **Empirical Health Indicator (Stage 5)** | Median Spearman $\rho = -0.934$; **`0 / 9,216`** floor-clipped frames | Strictly positive power law (`90 S^-0.35`) is **uncalibrated** (`Bearing3_5` ends at `43.6%` at EOL; frame-to-frame monotonicity `0.00–0.06` on long runs). |
+| **Compute & Regression Verification** | **`20.26 ms/frame`** mean CPU (`causal_auto`) · **`12 / 12` `pytest`** passed | Verified `< 5e-13` exact Complete Decomposition Contribution (CDC) / $Q$-residual reconstruction error. |
 
-Machine condition monitoring plays a critical role in improving reliability, reducing unplanned downtime, and enabling predictive maintenance of rotating machinery. This project presents a physics-guided vibration monitoring framework that combines signal processing, anomaly detection, and engineering fault diagnostics to identify abnormal machine behavior.
-
-The system extracts time-domain and frequency-domain condition indicators from vibration signals, monitors deviations from healthy operating conditions using Isolation Forest, and verifies potential faults through bearing kinematics and rotational frequency analysis. A temporal persistence layer is used to reduce false alarms, while a health tracking module monitors degradation trends over time.
-
-The objective of the project is to develop an interpretable condition monitoring architecture that bridges vibration physics, statistical monitoring, and maintenance decision support.
-
-
-## Problem Statement
-
-Rotating machinery such as motors, pumps, compressors, and gear-driven systems are critical assets in industrial environments. Unexpected failures in these machines can result in production downtime, maintenance costs, equipment damage, and safety risks.
-
-Traditional maintenance strategies often rely on fixed inspection schedules or simple alarm thresholds, which may fail to detect early-stage degradation and provide limited insight into the underlying fault mechanism. As machine operating conditions change, purely threshold-based approaches can also generate false alarms or miss developing faults.
-
-This project was developed to explore a more structured condition monitoring approach by combining vibration signal analysis, statistical anomaly detection, and physics-guided fault verification. The goal is to provide interpretable machine health information, support early fault detection, and establish a foundation for predictive maintenance applications.
-
+---
 
 ## System Architecture
 
-The system follows a layered condition-monitoring architecture that combines signal validation, statistical anomaly detection, physics-guided fault verification, and health trend monitoring.
+![Five-Stage Condition Monitoring Architecture](images/architecture_section3.png)
+
+- **Stage 1 — Signal Integrity Gate (`edge_pipeline/sensor_health.py`):** Drops corrupt, non-finite, flatline (`std < 1e-6 g`), dead (`RMS < 0.01 g`), or rail-clipped (`> 5%` at `>= 50.0 g`) blocks and resets persistence buffers.
+- **Stage 2 — 7D DSP & PCA Anomaly Detector (`edge_pipeline/anomaly_funnel.py`):** Standardizes `[RMS, Kurtosis, Crest Factor, Skewness, 1X, 2X, HF Band RMS]` and scores Hotelling's $T^2$ and Jackson–Mudholkar $Q$ with exact per-feature CDC/$e_j^2$ attribution.
+- **Stage 3 — Temporal Persistence Filter (`edge_pipeline/temporal_persistence_gate.py`):** Confirms alarms on `M = 3` breaches within `W = 5` frames (with `C_t <= 1` hysteresis clear and optional Dual-Axis OR gating in `edge_pipeline/pipeline_runner.py`).
+- **Stage 4 — Hilbert Envelope Spectral Attribution (`edge_pipeline/kinematic_dsp.py`):** Runs DC-removed Hilbert demodulation inside the active resonance band only on confirmed alarms to match `FTF`, `BPFO`, `BPFI`, and `BSF` growth.
+- **Stage 5 — Empirical Health Tracker (`edge_pipeline/health_tracker.py`):** Applies EWMA smoothing (`alpha = 0.35`) to the composite normalized statistic and maps through a strictly positive piecewise power law to track continuous uncalibrated trend (`0–100%`).
+
+---
+
+## Visual Evidence
+
+### 1. Lifecycle Detection Across Failure Regimes
+
+![Representative Bearing Lifecycles](benchmarks/phase3_results/lifecycle_representative.png)
+
+Contrasts gradual cage instability (`Bearing1_4`, `+56 min` over plain RMS), rapid outer-race step degradation (`Bearing2_5`), and early multivariate `1X/2X` operating drift (`Bearing3_1`: PCA trip `#465` ahead of plain RMS `#2342` and localized `BPFO` `#2393`).
+
+### 2. Physical Spectral Attribution (`Bearing1_4` Cage Defect)
+
+![Bearing1_4 STFT and Hilbert Envelope Spectral Proof](benchmarks/v2_results/case_study_bearing1_4.png)
+
+Inside `[8000, 12400] Hz`, Hilbert envelope demodulation resolves **`FTF = 13.49 Hz`** and its harmonic comb through **`5×FTF` (`~67.5 Hz`)** at confirmed detection while broadband RMS remained flat below the healthy baseline mean.
+
+*For the complete 15-bearing tables, Condition 1 ablation, onset-vs-severe PCA feature contributions, and full mathematical derivations, see [`others/REPORT.pdf`](others/REPORT.pdf) / [`REPORT.md`](REPORT.md).*
+
+---
+
+## Key Engineering Choices & Documented Limitations
+
+### Why This Architecture
+- **Small-$n$ PCA stability (`n = 8–24`):** Caps retained components at `k = max(1, min(k_90%, p - 1, floor(n/3)))` with eigenvalue floors and finite-sample $F$-limits, avoiding tree-depth saturation and split variance in small-baseline ensembles.
+- **Causal Auto-Band (`No Carrier-Band Look-Ahead`):** Monitors `[2000, 12400] Hz` in Stage 2 and selects `[2–6]`, `[4–8]`, or `[8–12.4] kHz` in Stage 4 strictly from initial healthy baseline medians.
+- **Disjoint kinematic slip windows:** Bounds fault search half-widths (`min(max(2.5, 0.02*f0), 3.5, 0.45*gap)` Hz), preventing `2×BPFO` to `BPFI+1X` spectral bleed under speed slip.
+- **Exact non-negative attribution:** Computes $T^2$ CDC and squared residual $Q$ contributions per snapshot, verified across `123` `Bearing1_1` frames to `< 5e-13` maximum normalized sum error.
+
+### Documented Limitations & Deployment Bottlenecks
+- **Per-asset calibration is mandatory:** Within-condition cross-bearing out-of-sample FAR reached **`88.1%–99.2%`**, ruling out plug-and-play deployment across uncalibrated assets.
+- **Early statistical drift is not localized spalling:** Thousand-minute alarms on `Bearing3_1`, `3_4`, and `2_1` tracked gradual `1X/2X` rotor-dynamic drift up to **`1,928 min`** before bearing fault tones appeared.
+- **Offline baseline split & abrupt fractures:** Benchmarks calibrate on the first `15%` of each run (live deployment requires a fixed commissioning window), and `M = 3` persistence trails RMS by `3 min` on abrupt `42 min` fractures (`Bearing2_4`).
+- **Axis asymmetry & weak-contrast ties:** Vertical led Horizontal by `+12` to `+42 min` on 4 bearings (recovered via Dual-Axis OR at a `1.99%` nominal raw family-wise FAR bound); weak sub-band contrast on `Bearing1_4` (`1.488×` vs. `1.472×`) motivates Fast Kurtogram weighting next in Stage 4.
+
+---
+
+## Interactive Streamlit Workbench
+
+[`dashboard/app.py`](dashboard/app.py) provides a two-page decision-support interface (**Asset Health & Trend** and **Physical Diagnosis**):
+- **Workflow B — 1-Click XJTU-SY Benchmark:** Evaluates Conditions 1–3 with automatic per-condition RPM and carrier-band presets, `Horizontal` / `Vertical` / `Dual-Axis OR` mode selection, Page 1 PCA $T^2/Q$ feature contribution breakdowns, and Page 2 Hilbert envelope, raw FFT, and STFT inspection.
+- **Workflow A — Guided 3-Step Custom Workflow:** Configure bearing geometry and thresholds (`edge_pipeline/config.json`) -> train PCA baselines from healthy `.csv`/`.mat` vibration files -> diagnose single or multi-file monitoring runs.
+
+---
+
+## Quickstart & Reproducibility
+
+Benchmark scripts expect the XJTU-SY rolling-element bearing dataset locally at `Dataset/XJTU-SY/` (subfolders `35Hz12kN`, `37.5Hz11kN`, `40Hz10kN`).
+
+```powershell
+# 1. Create virtual environment and install pinned dependencies
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 2. Launch the interactive Streamlit dashboard
+.\.venv\Scripts\streamlit.exe run dashboard/app.py
+
+# 3. Run the verified regression & mathematical check suite (12/12 pytest)
+.\.venv\Scripts\python.exe -m pytest -v
+
+# 4. Reproduce Condition 1 ablation, 15-bearing presets, and Causal Auto-Band benchmarks
+.\.venv\Scripts\python.exe -B benchmarks/run_v2_ablation.py
+.\.venv\Scripts\python.exe -u -B benchmarks/run_15bearing_benchmark.py
+.\.venv\Scripts\python.exe -u -B benchmarks/run_zero_leakage_comparison.py
+```
+
+---
+
+## Repository Structure, Dataset Citation & Author
 
 ```text
-Vibration Signal
-        ↓
-Sensor Health Gate
-        ↓
-Feature Extraction
-(RMS, Kurtosis, Crest Factor, Skewness,
-FFT Harmonics, HF Energy)
-        ↓
-Isolation Forest
-Anomaly Detection
-        ↓
-Temporal Persistence Gate
-        ↓
-Physics-Guided Fault Analysis
-(BPFO, BPFI, BSF, FTF,
-1X RPM, 2X RPM)
-        ↓
-Health Tracking
-& Trend Monitoring
-        ↓
-Streamlit Dashboard
+Tier3_PdM_System/
+├── edge_pipeline/               # Core 5-stage DSP, PCA, persistence, kinematic & HI modules + config.json
+├── dashboard/                   # 2-page Streamlit workbench (app.py, data_provider.py, views/)
+├── benchmarks/                  # Ablation, 15-bearing, and Causal Auto-Band scripts & verified JSON/PNG outputs
+├── tests/                       # Pytest sanity/integration suite & CDC exactness verification
+├── others/
+│   ├── REPORT.pdf               # Compiled 11-page technical evaluation PDF
+│   └── architecture_section3.drawio
+├── REPORT.md                    # Complete technical evaluation (tables, proofs & appendix)
+└── requirements.txt             # Pinned Python dependencies
 ```
 
-### Layer Description
+**Dataset Reference:** B. Wang, Y. Lei, N. Li, and N. Li, *"A Hybrid Prognostics Approach for Estimating Remaining Useful Life of Rolling Element Bearings,"* IEEE Transactions on Reliability, vol. 69, no. 1, pp. 401–412, 2020. DOI: `10.1109/TR.2018.2882682`.
 
-**Sensor Health Gate**
-
-* Detects dead sensors
-* Detects flatline signals
-* Detects clipping conditions
-
-**Feature Extraction Layer**
-
-* Computes time-domain and frequency-domain condition indicators
-
-**Anomaly Detection Layer**
-
-* Uses Isolation Forest to identify deviations from the healthy baseline
-
-**Persistence Verification Layer**
-
-* Suppresses transient false alarms by requiring repeated anomaly confirmation
-
-**Physics-Guided Diagnostic Layer**
-
-* Verifies anomalies using bearing kinematics and rotational fault frequencies
-
-**Health Tracking Layer**
-
-* Tracks degradation trends and machine health indicators over time
-
-**Visualization Layer**
-
-* Provides interactive monitoring and diagnostic visualization through Streamlit
-
-
-
-
-## Core Features
-
-### Sensor Health Validation
-
-* Dead sensor detection
-* Flatline detection
-* Clipping detection
-
-### Time-Domain Monitoring
-
-* RMS
-* Kurtosis
-* Crest Factor
-* Skewness
-
-### Frequency-Domain Analysis
-
-* Hann-windowed FFT
-* 1X RPM tracking
-* 2X RPM tracking
-* High-frequency energy monitoring
-
-### Bearing Fault Diagnostics
-
-* BPFO monitoring
-* BPFI monitoring
-* BSF monitoring
-* FTF monitoring
-* Envelope analysis
-* Hilbert transform demodulation
-
-### Anomaly Detection
-
-* Isolation Forest based anomaly detection
-* Human-approved baseline training
-
-### Alarm Verification
-
-* Temporal persistence gating
-* False alarm suppression
-
-### Health Assessment
-
-* Health score estimation
-* Degradation trend tracking
-
-### Visualization
-
-* Streamlit dashboard
-* FFT visualization
-* Envelope spectrum visualization
-* Trend monitoring
-
-
-## Dashboard
-
-An interactive Streamlit dashboard was developed to visualize machine condition monitoring outputs and diagnostic results.
-
-The dashboard currently includes:
-
-* Machine Overview
-* FFT Analysis
-* Envelope Spectrum Analysis
-* Trend Monitoring
-
-The dashboard is designed to provide engineers with a consolidated view of machine health, vibration behavior, anomaly status, and fault indicators.
-
-### Dashboard Pages
-
-#### Overview
-
-Displays machine status, health metrics, and monitoring summary.
-
-![Dashboard Overview](images/dashboard_overview.png)
-
-#### FFT Analysis
-
-Visualizes the frequency spectrum of vibration signals using Hann-windowed FFT processing.
-
-![FFT Analysis](images/fft_analysis.png)
-
-#### Envelope Spectrum Analysis
-
-Visualizes envelope-demodulated vibration spectra for bearing fault investigation.
-
-![Envelope Analysis](images/envelope_analysis.png)
-
-#### Trend Monitoring
-
-Displays the evolution of condition indicators and health metrics over time.
-
-![Trend Monitoring](images/trend_monitoring.png)
-
-## Results
-
-Current implementation successfully demonstrates:
-
-* End-to-end vibration monitoring pipeline architecture
-* Time-domain feature extraction (RMS, Kurtosis, Crest Factor, Skewness)
-* Hann-windowed FFT analysis for harmonic monitoring
-* Envelope spectrum analysis using Hilbert Transform
-* Bearing fault frequency calculation (BPFO, BPFI, BSF, FTF)
-* Isolation Forest based anomaly detection
-* Temporal persistence verification for alarm suppression
-* Health score and degradation trend estimation
-* Interactive Streamlit dashboard visualization
-
-### Example Outputs
-
-[Insert FFT Screenshot]
-
-[Insert Envelope Spectrum Screenshot]
-
-[Insert Trend Monitoring Screenshot]
-
-[Insert Dashboard Overview Screenshot]
-
-### Current Validation Status
-
-The current implementation has been verified using simulated vibration signals for pipeline validation and algorithm testing.
-
-Validation using publicly available bearing datasets (CWRU, IMS) and real DAQ-acquired vibration data is planned as future work.
-
-## Repository Structure
-
-```text
-Machine-Condition-Monitoring-System/
-│
-├── dashboard/
-│   ├── app.py
-│   ├── data_provider.py
-│   └── pages/
-│
-├── edge_pipeline/
-│   ├── anomaly_funnel.py
-│   ├── health_tracker.py
-│   ├── kinematic_dsp.py
-│   ├── orchestrator.py
-│   ├── sensor_health.py
-│   ├── temporal_persistence_gate.py
-│   ├── train_baseline.py
-│   └── config.json
-│
-├── README.md
-├── requirements.txt
-└── LICENSE
-```
-
-## Installation
-
-### Clone Repository
-
-```bash
-git clone https://github.com/your-username/Machine-Condition-Monitoring-System.git
-
-cd Machine-Condition-Monitoring-System
-```
-
-### Create Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-#### Windows
-
-```bash
-venv\Scripts\activate
-```
-
-#### Linux / macOS
-
-```bash
-source venv/bin/activate
-```
-
-### Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Launch Dashboard
-
-```bash
-cd dashboard
-
-py -m streamlit run app.py
-```
-
-
-## Current Limitations
-
-* Current validation has primarily been performed using simulated vibration signals rather than long-duration industrial datasets.
-
-* The monitoring pipeline currently assumes constant-speed rotating machinery and does not include variable-speed order tracking.
-
-* Bearing geometry and machine operating parameters must be provided manually.
-
-* The resonance band used for envelope analysis is currently configured manually and is not automatically identified from machine data.
-
-* The implemented fault library focuses on common rotating machinery faults and does not cover all possible mechanical failure modes.
-
-* The current Streamlit dashboard is intended for demonstration and visualization purposes rather than industrial deployment.
-
-* Real-time DAQ integration, edge deployment optimization, and field validation have not yet been completed.
-
-* Health score calculations currently provide relative condition assessment and are not calibrated against actual remaining useful life (RUL) measurements.
-
-
-## Future Work
-
-* Validate the monitoring pipeline using publicly available bearing datasets such as CWRU and IMS.
-
-* Integrate real DAQ-acquired vibration signals for testing under realistic operating conditions.
-
-* Extend support to variable-speed machinery through order tracking and speed-synchronized analysis.
-
-* Expand the fault library to include additional rotating machinery faults such as looseness, rubbing, and gear-related defects.
-
-* Investigate automatic resonance-band identification for improved envelope analysis configuration.
-
-* Improve health tracking by incorporating degradation-rate estimation and condition trend forecasting.
-
-* Optimize the system for edge deployment and continuous machine monitoring applications.
-
-* Explore hybrid approaches combining physics-guided diagnostics with machine learning-based prognostics.
+**Author:** **Animesh** · B.Tech. Mechanical Engineering, IIITDM Kurnool · [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com) · [github.com/Animesh3547/Tier3_PdM_System](https://github.com/Animesh3547/Tier3_PdM_System)
