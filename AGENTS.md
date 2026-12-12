@@ -74,9 +74,10 @@ Before declaring any update complete, you MUST verify your work using real execu
 ---
 
 ## 5. Git Branch & Commit Rules (Mandatory After Every Completed Update)
-After every verified update, you MUST create a clean Git commit so the user can review or roll back any single step effortlessly.
+After every verified update, you MUST create a clean **local** Git commit so the user can review or roll back any single step effortlessly.
 
-### 5.1 Branch Protection (NEVER Commit to `main` or `master`)
+### 5.1 Branch Protection & Local-Only Commits (NEVER Commit to `main` or Push to Web)
+- **Local commits only:** Commit strictly to the local repository. **NEVER run `git push` or push commits to any remote/web repository (e.g., GitHub) unless the user explicitly instructs you to push.**
 - Before staging or committing, ALWAYS check the active branch using:
   `git branch --show-current`
 - **NEVER commit directly to `main` or `master`.**
@@ -85,7 +86,12 @@ After every verified update, you MUST create a clean Git commit so the user can 
   - If an active working branch for the current feature already exists, stay on that non-main branch unless instructed otherwise.
 - **No destructive Git commands:** NEVER run `git push --force`, `git reset --hard`, `git clean -fd`, or branch deletions unless the user explicitly asks for them.
 
-### 5.2 Clean Staging & Commit Format
+### 5.2 Clean Staging, Excluded Paths & Commit Format
+- **Never stage or commit excluded local files/folders:**
+  - `.venv/`, `env/` (local Python virtual environments)
+  - `Dataset/` (all local vibration datasets, including `Dataset/XJTU-SY/`, `.csv` files, and dataset documentation PDFs)
+  - `__pycache__/`, `*.pkl` (compiled Python caches and local serialized model binaries such as `edge_pipeline/models/*.pkl`)
+  - `.env`, `node_modules/`, `.DS_Store`, `Thumbs.db`, and temporary scratch/log files
 - Run `git status` and `git diff --stat` before staging.
 - Stage ONLY the exact files belonging to this update (`git add <file1> <file2> ...`). Do NOT blindly run `git add -A` if untracked logs, datasets, caches, or unrelated changes exist.
 - Write a clear, human-readable commit message that explains **what changed and why**:
