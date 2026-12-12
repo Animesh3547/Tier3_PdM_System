@@ -1,0 +1,119 @@
+<mxfile host="app.diagrams.net" modified="2026-12-12T00:00:00.000Z" agent="Tier3_PdM_System" version="24.0.0">
+  <diagram id="pdm-section3-16x7" name="Five-Layer Condition Monitoring Architecture">
+    <mxGraphModel dx="1340" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="528" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TOP STRIP: Per-Asset Baseline Store (Dashed 1pt, #F6F6F6 / #555555) -->
+        <mxCell id="baseline" value="&lt;b&gt;Per-Asset Baseline Store (Commissioning Window)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10.5px&quot; color=&quot;#444444&quot;&gt;Healthy stats (μ, σ) · PCA loadings P · Limits T²&lt;sub&gt;lim&lt;/sub&gt;, Q&lt;sub&gt;lim&lt;/sub&gt; (α = 0.01) · Healthy sub-band &amp;amp; envelope medians&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F6F6F6;strokeColor=#555555;strokeWidth=1;dashed=1;dashPattern=5 3;fontColor=#1A1A1A;fontFamily=Arial;fontSize=11.5;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="434" y="16" width="714" height="68" as="geometry" />
+        </mxCell>
+
+        <!-- MAIN ROW: Input (#F9F9F9 / #666666) -->
+        <mxCell id="input" value="&lt;b&gt;Raw Vibration Frame&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;32,768 samples (1.28 s)&lt;br&gt;25.6 kHz sampling rate&lt;br&gt;Horiz. &amp;amp; Vert. axes&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;fontColor=#1A1A1A;fontFamily=Arial;fontSize=11;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="16" y="172" width="140" height="126" as="geometry" />
+        </mxCell>
+
+        <!-- MAIN ROW: Stage 1 (#F4F7FA / #334E68 / #102A43) -->
+        <mxCell id="stage1" value="&lt;b&gt;Stage 1: Signal Integrity Gate&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;NaN / Inf &amp;amp; empty guard&lt;br&gt;Flatline (std &amp;lt; 10⁻⁶)&lt;br&gt;Dead &amp;lt;0.01 g · Clip &amp;gt;5% ≥50 g&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#334E68;strokeWidth=1;fontColor=#102A43;fontFamily=Arial;fontSize=10.8;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="208" y="172" width="180" height="126" as="geometry" />
+        </mxCell>
+
+        <!-- MAIN ROW: Stage 2 (#F4F7FA / #334E68 / #102A43) -->
+        <mxCell id="stage2" value="&lt;b&gt;Stage 2: PCA Anomaly Detector&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;7D (RMS, Kurt, CF, Skew,&lt;br&gt;1X, 2X, HF 2–12.4 kHz)&lt;br&gt;T², Q &amp;amp; contribs (CDC, e&lt;sub&gt;j&lt;/sub&gt;²)&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#334E68;strokeWidth=1;fontColor=#102A43;fontFamily=Arial;fontSize=10.8;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="434" y="172" width="194" height="126" as="geometry" />
+        </mxCell>
+
+        <!-- MAIN ROW: Stage 3 (#FBF7F2 / #8C5A2B / #1A1A1A) -->
+        <mxCell id="stage3" value="&lt;b&gt;Stage 3: Temporal Persistence Gate&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;Sliding window (M = 3 of W = 5)&lt;br&gt;Hysteresis clear (C&lt;sub&gt;t&lt;/sub&gt; ≤ 1)&lt;br&gt;Optional Dual-Axis OR&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#FBF7F2;strokeColor=#8C5A2B;strokeWidth=1;fontColor=#1A1A1A;fontFamily=Arial;fontSize=10.5;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="172" width="198" height="126" as="geometry" />
+        </mxCell>
+
+        <!-- MAIN ROW: Stage 4 (#FBF7F2 / #8C5A2B / #1A1A1A) -->
+        <mxCell id="stage4" value="&lt;b&gt;Stage 4: Hilbert Envelope Attribution&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;Causal (2–6, 4–8, 8–12.4 kHz)&lt;br&gt;DC-removed Hilbert demod.&lt;br&gt;Disjoint FTF, BPFO, BPFI, BSF&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#FBF7F2;strokeColor=#8C5A2B;strokeWidth=1;fontColor=#1A1A1A;fontFamily=Arial;fontSize=10.5;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="936" y="172" width="212" height="126" as="geometry" />
+        </mxCell>
+
+        <!-- OUTPUT TOP: Fault Labels (#F9F9F9 / #666666) -->
+        <mxCell id="out_fault" value="&lt;b&gt;Fault Output&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;Dominant &amp;amp;&lt;br&gt;secondary&lt;br&gt;fault labels&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;fontColor=#1A1A1A;fontFamily=Arial;fontSize=11;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1176" y="187" width="88" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- CONDITIONAL EXIT: No Alarm (#FFFFFF / #888888 / #555555) -->
+        <mxCell id="no_alarm" value="No alarm: skip Stage 4" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#888888;strokeWidth=0.8;dashed=1;dashPattern=4 3;fontColor=#555555;fontFamily=Arial;fontSize=9.5;" vertex="1" parent="1">
+          <mxGeometry x="706" y="336" width="146" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- LOWER PARALLEL BRANCH: Stage 5 (#F4F7FA / #334E68 / #102A43) — tightened to 2 crisp lines -->
+        <mxCell id="stage5" value="&lt;b&gt;Stage 5: Empirical Health Tracker (Continuous Parallel Branch)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10.5px&quot; color=&quot;#444444&quot;&gt;EWMA smoothing (α = 0.35) on composite score S&lt;br&gt;Maps via piecewise power law to uncalibrated HI (0–100%)&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F4F7FA;strokeColor=#334E68;strokeWidth=1;fontColor=#102A43;fontFamily=Arial;fontSize=11.2;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="414" width="468" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- OUTPUT BOTTOM: HI Trend (#F9F9F9 / #666666) -->
+        <mxCell id="out_hi" value="&lt;b&gt;HI Output&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#444444&quot;&gt;Continuous&lt;br&gt;HI trend&lt;br&gt;&amp;amp; slope&lt;/font&gt;" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F9F9F9;strokeColor=#666666;strokeWidth=1;fontColor=#1A1A1A;fontFamily=Arial;fontSize=11;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1176" y="414" width="88" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES: Static Calibration Dashed Arrows (#666666, dash 4 3, 1pt) -->
+        <mxCell id="e_cal2" value="Standardization &amp;amp; Limits" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#666666;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.136;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="baseline" target="stage2" parent="1">
+          <mxGeometry x="-0.35" relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_cal4" value="Healthy Medians" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=4 3;strokeColor=#666666;strokeWidth=1;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#555555;labelBackgroundColor=#FFFFFF;exitX=0.852;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="baseline" target="stage4" parent="1">
+          <mxGeometry x="-0.1" relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES: All Per-Frame Signal Arrows Unified Charcoal (#222222) -->
+        <mxCell id="e_in1" value="Raw&lt;br&gt;waveform" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#222222;labelBackgroundColor=#FFFFFF;" edge="1" source="input" target="stage1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_12" value="Valid&lt;br&gt;frame" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#222222;labelBackgroundColor=#FFFFFF;" edge="1" source="stage1" target="stage2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_23" value="Breach&lt;br&gt;flag" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#222222;labelBackgroundColor=#FFFFFF;" edge="1" source="stage2" target="stage3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_34" value="Confirmed&lt;br&gt;alarm only" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#222222;labelBackgroundColor=#FFFFFF;" edge="1" source="stage3" target="stage4" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_4out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" source="stage4" target="out_fault" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- EDGE: Muted Brick Red Dashed Sensor-Abort Reset (Stage 1 -> Stage 3) -->
+        <mxCell id="e_abort" value="Corrupt: drop &amp;amp; reset buffer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;dashed=1;dashPattern=5 3;jumpStyle=arc;jumpSize=7;strokeColor=#9B2C2C;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#9B2C2C;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="stage1" target="stage3" parent="1">
+          <mxGeometry x="0.45" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="298" y="135" />
+              <mxPoint x="779" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- EDGE: Stage 3 No Alarm Exit -->
+        <mxCell id="e_noalarm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#888888;strokeWidth=1;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="stage3" target="no_alarm" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- EDGE: Parallel Health Branch (Stage 2 -> Stage 5, Unified Charcoal #222222) -->
+        <mxCell id="e_25" value="Combined score S" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;fontFamily=Arial;fontSize=9.5;fontColor=#222222;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="stage2" target="stage5" parent="1">
+          <mxGeometry x="0.35" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="531" y="462" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- EDGE: Stage 5 -> HI Output (Unified Charcoal #222222) -->
+        <mxCell id="e_5out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#222222;strokeWidth=1.2;endArrow=block;endFill=1;" edge="1" source="stage5" target="out_hi" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

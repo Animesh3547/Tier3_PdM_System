@@ -34,24 +34,16 @@ Condition 1 (`35Hz12kN`) benchmarks exposed two concrete failure modes of simple
 
 ## 3. Five-Layer Methodology & Model Trade-Offs
 
-The `edge_pipeline/` architecture processes each **`1.28 s` vibration block** (`32,768` samples at `25,600 Hz`) through five deterministic stages:
+![Five-Layer Condition Monitoring Architecture](architecture_section3.png)
+*Figure 3: Three-band condition monitoring architecture separating static per-asset commissioning calibration (top), the conditional alarm and fault-attribution path (middle), and the continuous empirical Health Indicator branch (bottom). Arrow encoding: solid charcoal arrows = per-frame signal flow; dashed grey arrows = static per-asset commissioning parameters; dashed red arrow = integrity failure frame drop and persistence-buffer reset.*
 
-```mermaid
-flowchart LR
-  S["1.28 s Vibration Block (32,768 @ 25.6 kHz)"] --> L1["L1: Signal Integrity Gate (sensor_health.py)"]
-  L1 -->|valid| L2["L2: 7D DSP + PCA T^2 & Q Detector (anomaly_funnel.py)"]
-  L2 --> L3["L3: 3-of-5 Persistence Filter (temporal_persistence_gate.py)"]
-  L2 --> L5["L5: EWMA Power-Law HI Tracker (health_tracker.py)"]
-  L3 -->|confirmed| L4["L4: Hilbert Envelope Attribution (kinematic_dsp.py)"]
-```
+As shown in Figure 3, each `1.28 s` vibration block (`32,768` samples at `25,600 Hz`) passes Stage 1 signal-integrity screening—dropping corrupt blocks and resetting persistence memory—before Stage 2 standardizes 7D descriptors $[\text{RMS}, \text{Kurtosis}, \text{Crest Factor}, \text{Skewness}, \text{1X}, \text{2X}, \text{HF Band RMS}]^T$ against the per-asset commissioning baseline $(\boldsymbol{\mu}, \boldsymbol{\sigma})$. From Stage 2, the pipeline splits into a continuous EWMA Health Tracker ($\alpha = 0.35$, Stage 5) on every valid frame and a conditional Stage 3 persistence gate ($M = 3$ of $W = 5$, hysteresis clear $C_t \le 1$, optional Dual-Axis OR) that triggers Stage 4 Hilbert envelope attribution only on confirmed alarms. In Causal Auto-Band mode (`causal_auto`), Stage 2 monitors `[2000, 12400] Hz` while Stage 4 selects the candidate band (`[2–6]`, `[4–8]`, or `[8–12.4] kHz`) maximizing Parseval RMS growth relative to band-matched healthy medians:
 
-1. **Layer 1 — Signal Integrity Gate (`sensor_health.py`):** Rejects empty or non-finite telemetry (`NaN`/`Inf` $\to$ `SENSOR_INVALID_OR_NAN`), flatlines ($\text{std} < 10^{-6}\text{ g}$ $\to$ `SENSOR_DEAD_OR_UNGLUED` if $\text{RMS} < 0.01\text{ g}$, else `SENSOR_FLATLINE`), dead/unglued sensor amplitudes ($\text{RMS} < 0.01\text{ g}$ $\to$ `SENSOR_DEAD_OR_UNGLUED`), and rail clipping ($> 5\%$ of samples with $\lvert x \rvert \ge 50.0\text{ g}$ $\to$ `SENSOR_CLIPPING`), resetting persistence buffers before corrupt blocks enter statistical memory.
-2. **Layer 2 — PCA Statistical Anomaly Detector (`anomaly_funnel.py`):** Standardizes 7D descriptors $[\text{RMS}, \text{Kurtosis}, \text{Crest Factor}, \text{Skewness}, \text{1X}, \text{2X}, \text{HF Band RMS}]^T$ against baseline $(\boldsymbol{\mu}, \boldsymbol{\sigma})$ and monitors Hotelling's $T^2$ and Jackson–Mudholkar $Q$:
-   $$T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad Q = \lVert \mathbf{z} - \mathbf{P}\mathbf{P}^T\mathbf{z} \rVert_2^2 \le Q_{\lim}, \qquad S = \sqrt{\frac{1}{2}\left[\left(\frac{T^2}{T^2_{\lim}}\right)^2 + \left(\frac{Q}{Q_{\lim}}\right)^2\right]}$$
-   PCA feature attribution decomposes both statistics via **Complete Decomposition Contribution (CDC)** for $T^2$ and squared residuals for $Q$, guaranteeing non-negative exact additivity ($\sum_j c_j^{T^2} = T^2$, $\sum_j c_j^Q = Q$) [5].
-3. **Layer 3 — Temporal Persistence Filter & Dual-Axis OR (`temporal_persistence_gate.py`, `pipeline_runner.py`):** Latches alarms only after $M = 3$ breaches within $W = 5$ frames ($T^2 > T^2_{\lim}$ or $Q > Q_{\lim}$), with optional Dual-Axis OR fusing Horizontal and Vertical axes.
-4. **Layer 4 — Hilbert Envelope Spectral Attribution (`kinematic_dsp.py`):** Bandpass-filters confirmed frames, demodulates via Hilbert envelope, and evaluates narrow-band fault growth ratios using non-overlapping windows capped at $\min(\max(2.5\text{ Hz}, 0.02 f_0), 3.5\text{ Hz}, 0.45 \times \Delta_{\text{nearest}})$. In Causal Auto-Band mode (`causal_auto`), Layer 2 uses `[2000, 12400] Hz` while Layer 4 selects the candidate band (`[2–6]`, `[4–8]`, or `[8–12.4] kHz`) maximizing baseline-normalized Parseval RMS growth against band-matched healthy medians.
-5. **Layer 5 — Empirical Health Indicator Tracker (`health_tracker.py`):** Applies EWMA smoothing ($\alpha = 0.35$) to $S$ and maps $\tilde{S}$ into $[0, 100\%]$ via $\text{HI} = 100 - 10\tilde{S}$ ($\tilde{S} \le 1$) and $\text{HI} = 90\tilde{S}^{-0.35}$ ($\tilde{S} > 1$, evaluated via $\exp(-0.35\ln(1 + \tilde{S} - 1))$). This strictly positive tail prevents hard `0.0%` floor-clipping by design, but the `-0.35` exponent is empirically uncalibrated.
+$$T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad Q = \lVert \mathbf{z} - \mathbf{P}\mathbf{P}^T\mathbf{z} \rVert_2^2 \le Q_{\lim}, \qquad S = \sqrt{\frac{1}{2}\left[\left(\frac{T^2}{T^2_{\lim}}\right)^2 + \left(\frac{Q}{Q_{\lim}}\right)^2\right]}$$
+
+$$\Delta_{\text{win}}(f_0) = \min\!\left(\max(2.5\text{ Hz},\, 0.02 f_0),\; 3.5\text{ Hz},\; 0.45\,\Delta_{\text{nearest}}\right), \qquad \text{HI}(\tilde{S}) = \begin{cases} 100 - 10\tilde{S}, & \tilde{S} \le 1 \\ 90\tilde{S}^{-0.35}, & \tilde{S} > 1 \end{cases}$$
+
+Exact non-negative decomposition ($\sum_j c_j^{T^2} = T^2$ via CDC, $\sum_j c_j^Q = Q$ via $e_j^2$) isolates anomalous drivers [5], while the strictly positive $\text{HI}(\tilde{S}) = 90\tilde{S}^{-0.35}$ tail (evaluated via $\exp(-0.35\ln(1 + \tilde{S} - 1))$) prevents hard `0.0%` clipping without physical RUL calibration; verified Stage 1 thresholds and module-to-stage mappings are cataloged in Section 7.3.
 
 ### 3.1 Small-$n$ Covariance Stability & Model Selection Trade-Off
 
@@ -73,7 +65,7 @@ Fitting 7D PCA on short runs ($n = 8\text{–}24$) risks rank deficiency. Compon
 To isolate algorithmic performance from legacy scaling bugs, all Condition 1 detectors were evaluated on the exact same 7D feature matrix and 15% healthy calibration window (`[8000, 12400] Hz`, `n_base = 8–24`). Adding the 3-of-5 persistence filter to `IsolationForest(contamination=0.05)` reduced its in-sample calibration FAR from `5.6%–12.5%` down to **0.0%** on all 5 bearings—matching the PCA + Persistence pipeline and confirming that the **temporal persistence filter**, not PCA alone, eliminates calibration-window false trips—while retaining **5–18 min 5-seed onset jitter** versus **0 min** deterministic PCA onset. When contamination was matched to PCA's $\alpha = 0.01$ false-alarm rate, `IsolationForest(contamination=0.01)` failed to trigger before EOL across all 5 random seeds on `Bearing1_1` (`[None]*5`) and `Bearing1_4` (`[None]*5`), whereas PCA + Persistence detected deterministically at `#22` (`101m` lead) and `#32` (`90m` lead). This failure reflects small-$n$ tree-depth and quantile saturation rather than a script error: at $n_{\text{base}} = 18$, scikit-learn sets `max_samples = 18`, bounding tree height at $\lceil \log_2(18) \rceil = 5$, so the 1st-percentile empirical offset (`offset_ = -0.62` to `-0.67`) sits near the shallow-tree score floor, leaving EOL frames strictly positive (`decision_function` $= +0.022$ to $+0.053$ on `Bearing1_1`; $+0.007$ to $+0.051$ on `Bearing1_4`) with at most sparse non-persistent singletons (`0–6` raw on `Bearing1_1`, `0` on `Bearing1_4`) and `0` confirmed 3-of-5 triggers.
 
 ![Condition 1 Apples-to-Apples Ablation Summary](benchmarks/v2_results/ablation_summary_bars.png)
-*Figure 3: Condition 1 apples-to-apples ablation across identical 7D features showing confirmed detection lead times (left; `NF` denotes Never Fired before EOL across all 5 seeds at `c=0.01`) and 5-seed confirmed-onset jitter ranges alongside in-sample calibration FAR suppression (right; `IF Raw: 5.6%–12.5%` vs. `0.0%` once persistence is active).*
+*Figure 4: Condition 1 apples-to-apples ablation across identical 7D features showing confirmed detection lead times (left; `NF` denotes Never Fired before EOL across all 5 seeds at `c=0.01`) and 5-seed confirmed-onset jitter ranges alongside in-sample calibration FAR suppression (right; `IF Raw: 5.6%–12.5%` vs. `0.0%` once persistence is active).*
 
 ### 4.2 Master 15-Bearing Summary (Retrospective Condition Presets)
 
@@ -180,7 +172,7 @@ Across all 15 runs, post-hoc PCA contribution decomposition exposes a distinct p
 Dropping `1X` and `2X` shaft harmonics (5D vs. 7D ablation) reduced confirmed lead time on **9 / 15 bearings** (`-605m` on `Bearing3_2`, `-107m` on `Bearing2_1`, `-76m` on `Bearing3_3`), tied on **2 / 15**, and improved **4 / 15** (`Bearing2_5 +67m`, `Bearing3_1 +65m`, `Bearing1_3 +1m`, `Bearing3_5 +1m`). Connecting this directly to the Section 5.2 drift audit—where `Bearing2_1` onset was driven by `2X = 76.2%` in $T^2$ and `1X = 68.0%` in $Q$—shows that removing `1X/2X` suppresses early rotor-dynamic drift on runs such as `Bearing2_1` while sacrificing lead time when bearing faults couple early into synchronous shaft harmonics (such as `Bearing3_2`).
 
 ![Onset vs Severe Wear PCA Feature Contributions](benchmarks/phase3_results/onset_vs_severe_contributions.png)
-*Figure 4: Mean 15-bearing PCA feature contribution breakdown comparing first confirmed alarm (onset) against penultimate snapshot (severe wear) for $Q$-residual (left) and Hotelling's $T^2$ CDC (right).*
+*Figure 5: Mean 15-bearing PCA feature contribution breakdown comparing first confirmed alarm (onset) against penultimate snapshot (severe wear) for $Q$-residual (left) and Hotelling's $T^2$ CDC (right).*
 
 ---
 
@@ -188,13 +180,13 @@ Dropping `1X` and `2X` shaft harmonics (5D vs. 7D ablation) reduced confirmed le
 
 ### 5.1 Physical Spectral Proof (`Bearing1_4` Cage & `Bearing1_5` Compound Fault)
 
-On `Bearing1_4` (Cage), broadband RMS dipped below the `0.408 g` healthy mean (`0.376 g` at `#18`, `0.385 g` at `#32`), crossing `μ + 3σ` 56 min later at `#88` (`0.492 g`), while `[8000, 12400] Hz` envelope demodulation resolved `FTF` (`13.49 Hz`) and a clean harmonic comb extending to `5×FTF` (`~67.5 Hz`, Figure 5a). On `Bearing1_5`, Vertical latched at `#11` with `0` dropouts (`1X`: `+0.31σ -> +4.50σ`, `2X`: `+1.40σ -> +3.13σ`, `Kurtosis`: `-3.94σ`), and the `±2% / 3.5 Hz` overlap guard prevented `BPFI+1X` (`207.09 Hz`) from bleeding into `2×BPFO` (`215.81 Hz`), recovering `BPFO = 39.58×` (`BPFI = 9.08×` active).
+On `Bearing1_4` (Cage), broadband RMS dipped below the `0.408 g` healthy mean (`0.376 g` at `#18`, `0.385 g` at `#32`), crossing `μ + 3σ` 56 min later at `#88` (`0.492 g`), while `[8000, 12400] Hz` envelope demodulation resolved `FTF` (`13.49 Hz`) and a clean harmonic comb extending to `5×FTF` (`~67.5 Hz`, Figure 6a). On `Bearing1_5`, Vertical latched at `#11` with `0` dropouts (`1X`: `+0.31σ -> +4.50σ`, `2X`: `+1.40σ -> +3.13σ`, `Kurtosis`: `-3.94σ`), and the `±2% / 3.5 Hz` overlap guard prevented `BPFI+1X` (`207.09 Hz`) from bleeding into `2×BPFO` (`215.81 Hz`), recovering `BPFO = 39.58×` (`BPFI = 9.08×` active).
 
 ![Bearing1_4 Cage Defect Case Study](benchmarks/v2_results/case_study_bearing1_4.png)
-*Figure 5a: `Bearing1_4` STFT carrier energy (top) and Hilbert envelope spectrum (bottom), verifying resolved `FTF` (`13.49 Hz`) and its harmonic comb through `5×FTF` (`~67.5 Hz`) inside `[8000, 12400] Hz`.*
+*Figure 6a: `Bearing1_4` STFT carrier energy (top) and Hilbert envelope spectrum (bottom), verifying resolved `FTF` (`13.49 Hz`) and its harmonic comb through `5×FTF` (`~67.5 Hz`) inside `[8000, 12400] Hz`.*
 
 ![Bearing1_5 Compound Race Defect Case Study](benchmarks/v2_results/case_study_bearing1_5.png)
-*Figure 5b: `Bearing1_5` STFT and zoomed Hilbert envelope (`95–225 Hz`), verifying disjoint windows preserving `BPFO` (`107.91 Hz`, `39.58×`) alongside co-active `BPFI±1X` without `2×BPFO` spillover.*
+*Figure 6b: `Bearing1_5` STFT and zoomed Hilbert envelope (`95–225 Hz`), verifying disjoint windows preserving `BPFO` (`107.91 Hz`, `39.58×`) alongside co-active `BPFI±1X` without `2×BPFO` spillover.*
 
 ### 5.2 Extreme-Lead Audit (`Bearing3_1`, `Bearing3_4`, `Bearing2_1`) — Drift vs. Spalling
 
@@ -261,7 +253,9 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 <details>
 <summary>7.3 Verified Hyperparameters, Regression Checks & Reproduction Commands</summary>
 
-- **Key Parameters (`edge_pipeline/config.json`):** `sample_rate = 25600`, `alpha = 0.01`, `variance_threshold = 0.90`, `persistence_threshold = 3` (over `window_size = 5`), `sensor_clip_limit = 50.0`, `ewma_alpha = 0.35`, `decay_rate = 0.35`, `growth_threshold = 3.0`, `slip_tol_pct = 0.02`, `max_tol_hz = 3.5`.
+- **Module-to-Stage Mapping (`edge_pipeline/`):** Stage 1 $\to$ `sensor_health.py`; Stage 2 $\to$ `anomaly_funnel.py`; Stage 3 $\to$ `temporal_persistence_gate.py` (with Dual-Axis OR in `pipeline_runner.py`); Stage 4 $\to$ `kinematic_dsp.py`; Stage 5 $\to$ `health_tracker.py`.
+- **Stage 1 Signal Integrity Thresholds (`sensor_health.py`):** Empty / non-finite (`NaN`/`Inf` $\to$ `SENSOR_INVALID_OR_NAN`); flatline (`std < 10⁻⁶ g` $\to$ `SENSOR_DEAD_OR_UNGLUED` if `RMS < 0.01 g`, else `SENSOR_FLATLINE`); dead/unglued (`RMS < 0.01 g` $\to$ `SENSOR_DEAD_OR_UNGLUED`); clipping (`> 5%` of samples with `|x| >= 50.0 g` $\to$ `SENSOR_CLIPPING`); invalid blocks drop without scoring and trigger `persistence.reset()`.
+- **Key Parameters (`edge_pipeline/config.json`):** `sample_rate = 25600`, `alpha = 0.01`, `variance_threshold = 0.90`, `persistence_threshold = 3` (over `window_size = 5`), `sensor_min_std = 1e-6`, `sensor_min_rms = 0.01`, `sensor_clip_limit = 50.0`, `ewma_alpha = 0.35`, `decay_rate = 0.35`, `growth_threshold = 3.0`, `slip_tol_pct = 0.02`, `max_tol_hz = 3.5`.
 - **Verification Status:**
   - `.\.venv\Scripts\python.exe -m pytest -v` $\to$ **`12 passed in 598.43s`** (`tests/test_pipeline_sanity.py` including `causal_auto` + Nyquist clamping checks, and `tests/test_dashboard_workflow.py`).
   - `.\.venv\Scripts\python.exe -B tests/verify_pca_contributions.py` $\to$ Tests 1–4 `PASSED` (`123` snapshots exact sum check, synthetic $+5\sigma$ injections, zero-deviation & full-rank guards, dashboard import regression).
