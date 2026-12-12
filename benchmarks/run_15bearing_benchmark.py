@@ -35,6 +35,7 @@ from anomaly_funnel import ScadaAnomalyFunnel  # noqa: E402
 from data_ingestion import natural_sort_key  # noqa: E402
 from health_tracker import PrognosticHealthTracker  # noqa: E402
 import pipeline_runner  # noqa: E402
+from sensor_health import SensorHealthGate  # noqa: E402
 from temporal_persistence_gate import AlarmPersistenceGate  # noqa: E402
 
 CONDITIONS = [
@@ -327,38 +328,7 @@ def main():
     if ckpt_path.exists():
         ckpt_path.unlink()
 
-    # Visual 1: Representative Lifecycle Plots (Raw RMS vs T2/Q & First Alarm Marker)
-    fig, axes = plt.subplots(3, 1, figsize=(13, 10.5), constrained_layout=True)
-    for ax, b_name in zip(axes, ("Bearing1_4", "Bearing2_5", "Bearing3_1")):
-        ex = lifecycle_examples[b_name]
-        r = ex["row"]
-        snaps = np.array(ex["snapshots"])
-        ax.plot(snaps, np.maximum(ex["t2_norm"], 1e-3), color="#2563eb", linewidth=1.6, label="PCA T² / T²_lim")
-        ax.plot(snaps, np.maximum(ex["q_norm"], 1e-3), color="#7c3aed", linewidth=1.6, label="PCA Q / Q_lim")
-        ax.axhline(1.0, color="#dc2626", linestyle="--", linewidth=1.2, label="99% Control Limit (1.0)")
-        ax.axvspan(1, r["n_baseline"], color="#10b981", alpha=0.14, label="15% Calibration Window")
-        if r["v3_h_first"]:
-            ax.axvline(r["v3_h_first"], color="#dc2626", linestyle=":", linewidth=1.8, label=f"V3 Alarm (#{r['v3_h_first']})")
-        if r["rms_first"]:
-            ax.axvline(r["rms_first"], color="#0284c7", linestyle="-.", linewidth=1.5, label=f"RMS Alarm (#{r['rms_first']})")
-        ax.set_yscale("log")
-        ax.set_ylabel("Normalized PCA Stat (log)")
-        ax.set_title(
-            f"{b_name} ({r['condition']} | {r['ground_truth']}) — V3 Lead={r['v3_h_lead_min']}m vs RMS={r['rms_lead_min']}m",
-            fontweight="bold",
-        )
-        ax.grid(alpha=0.25)
-
-        ax_r = ax.twinx()
-        ax_r.plot(snaps, ex["rms"], color="#f97316", alpha=0.55, linewidth=1.3, label="Raw RMS (g)")
-        ax_r.set_ylabel("RMS (g)", color="#c2410c")
-        if ax is axes[0]:
-            ax.legend(loc="upper left", fontsize=8, ncol=3)
-            ax_r.legend(loc="upper right", fontsize=8)
-    axes[-1].set_xlabel("Time / Snapshot Index (min)")
-    fig.suptitle("Representative Bearing Lifecycles: Raw RMS vs. PCA T² & Q-Residual Control Limits", fontsize=13.5, fontweight="bold")
-    fig.savefig(OUT_DIR / "lifecycle_representative.png", dpi=160)
-    plt.close(fig)
+    plot_lifecycle_representative(lifecycle_examples)
 
     # Visual 2: Onset vs. Severe-Wear Feature Contribution Bar Chart (Mean across all 15 bearings)
     onset_q = {f: [] for f in fnames}
@@ -445,5 +415,130 @@ def main():
     print(f"Saved Phase 3 report and 3 visuals to {OUT_DIR}")
 
 
+def plot_lifecycle_representative(lifecycle_examples: dict) -> None:
+    """Visual 1: Representative Lifecycle Plots (Raw RMS vs T2/Q & First Alarm Marker)."""
+    fig, axes = plt.subplots(3, 1, figsize=(13, 10.5), constrained_layout=True)
+    for ax, b_name in zip(axes, ("Bearing1_4", "Bearing2_5", "Bearing3_1")):
+        ex = lifecycle_examples[b_name]
+        r = ex["row"]
+        snaps = np.array(ex["snapshots"])
+        ax.plot(snaps, np.maximum(ex["t2_norm"], 1e-3), color="#2563eb", linewidth=1.6, label="PCA T² / T²_lim")
+        ax.plot(snaps, np.maximum(ex["q_norm"], 1e-3), color="#7c3aed", linewidth=1.6, label="PCA Q / Q_lim")
+        ax.axhline(1.0, color="#dc2626", linestyle="--", linewidth=1.2, label="99% Control Limit (1.0)")
+        ax.axvspan(1, r["n_baseline"], color="#10b981", alpha=0.14, label="15% Calibration Window")
+        if r["v3_h_first"]:
+            ax.axvline(
+                r["v3_h_first"],
+                color="#dc2626",
+                linestyle=":",
+                linewidth=1.8,
+                label=f"PCA + Persistence Alarm (#{r['v3_h_first']})",
+            )
+        if r["rms_first"]:
+            ax.axvline(
+                r["rms_first"],
+                color="#0284c7",
+                linestyle="-.",
+                linewidth=1.5,
+                label=f"RMS Alarm (#{r['rms_first']})",
+            )
+        ax.set_yscale("log")
+        ax.set_ylabel("Normalized PCA Stat (log)")
+        cond_short = r["condition"].split("(")[0].strip()
+        if b_name == "Bearing1_4":
+            ax.set_ylim(1e-2, 3e3)
+            max_q = float(np.max(ex["q_norm"]))
+            max_snap = int(snaps[int(np.argmax(ex["q_norm"]))])
+            ax.annotate(
+                f"Off-scale EOL #{max_snap} peak:\nQ/Q_lim = {max_q:,.0f}",
+                xy=(max_snap, 2600),
+                xytext=(max(1, max_snap - 34), 220),
+                fontsize=8.5,
+                fontweight="bold",
+                color="#5b21b6",
+                bbox={"boxstyle": "round,pad=0.3", "facecolor": "#f5f3ff", "edgecolor": "#7c3aed", "alpha": 0.92},
+                arrowprops={"arrowstyle": "->", "color": "#7c3aed", "lw": 1.3},
+            )
+            ax.set_title(
+                f"{b_name} ({cond_short} | {r['ground_truth']}) — PCA + Persistence Lead={r['v3_h_lead_min']}m vs. RMS={r['rms_lead_min']}m",
+                fontweight="bold",
+            )
+        elif b_name == "Bearing3_1":
+            ax.set_title(
+                f"{b_name} ({cond_short} | {r['ground_truth']}) — PCA Drift Onset #{r['v3_h_first']} | RMS #{r['rms_first']} (BPFO #2393)",
+                fontweight="bold",
+            )
+        else:
+            ax.set_title(
+                f"{b_name} ({cond_short} | {r['ground_truth']}) — PCA + Persistence Lead={r['v3_h_lead_min']}m vs. RMS={r['rms_lead_min']}m",
+                fontweight="bold",
+            )
+        ax.grid(alpha=0.25)
+
+        ax_r = ax.twinx()
+        ax_r.plot(snaps, ex["rms"], color="#f97316", alpha=0.55, linewidth=1.3, label="Raw RMS (g)")
+        ax_r.set_ylabel("RMS (g)", color="#c2410c")
+        if ax is axes[0]:
+            ax.legend(loc="upper left", fontsize=8, ncol=3)
+            ax_r.legend(loc="upper right", fontsize=8)
+        else:
+            ax.legend(loc="upper left", fontsize=7.5, ncol=3)
+            ax_r.legend(loc="upper right", fontsize=7.5)
+    axes[-1].set_xlabel("Time / Snapshot Index (min)")
+    fig.suptitle(
+        "Representative Bearing Lifecycles: Raw RMS vs. PCA T² & Q-Residual Control Limits (PCA + Persistence)",
+        fontsize=13.5,
+        fontweight="bold",
+    )
+    fig.savefig(OUT_DIR / "lifecycle_representative.png", dpi=160)
+    plt.close(fig)
+
+
+def replot_lifecycle_only() -> None:
+    """Regenerate lifecycle_representative.png quickly using saved summary rows."""
+    summary_path = OUT_DIR / "phase3_15bearing_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    rows_by_name = {r["bearing"]: r for r in summary["bearings"]}
+    base_cfg = pipeline_runner.load_config()
+    targets = [("35Hz12kN", "Bearing1_4"), ("37.5Hz11kN", "Bearing2_5"), ("40Hz10kN", "Bearing3_1")]
+    lifecycle_examples = {}
+    for folder, b_name in targets:
+        r = rows_by_name[b_name]
+        cfg = pipeline_runner.get_condition_config(base_cfg, condition_key=folder, machine_id=f"XJTU_{folder}")
+        h_sigs = load_bearing_axis(DATASET_DIR / folder / b_name, 0)
+        n_base = int(r["n_baseline"])
+        gate_l1 = SensorHealthGate.from_config(cfg)
+        with tempfile.TemporaryDirectory() as tmp:
+            funnel = ScadaAnomalyFunnel(
+                sample_rate=cfg["sample_rate"],
+                rpm=cfg["rpm"],
+                resonance_band=cfg["resonance_band"],
+                model_path=str(Path(tmp) / "pca.pkl"),
+            )
+            funnel.authorize_manual_training([s for _, s in h_sigs[:n_base]])
+            snaps, rms_vals, t2_vals, q_vals = [], [], [], []
+            for idx, (_, sig) in enumerate(h_sigs, start=1):
+                ok, _ = gate_l1.validate_signal(sig)
+                if not ok:
+                    continue
+                sc = funnel.score_frame(sig)
+                snaps.append(idx)
+                rms_vals.append(float(sc["features"][0]))
+                t2_vals.append(float(sc["t2_norm"]))
+                q_vals.append(float(sc["q_norm"]))
+        lifecycle_examples[b_name] = {
+            "row": r,
+            "snapshots": snaps,
+            "rms": rms_vals,
+            "t2_norm": t2_vals,
+            "q_norm": q_vals,
+        }
+    plot_lifecycle_representative(lifecycle_examples)
+    print(f"Regenerated {OUT_DIR / 'lifecycle_representative.png'}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--replot-lifecycle" in sys.argv:
+        replot_lifecycle_only()
+    else:
+        main()

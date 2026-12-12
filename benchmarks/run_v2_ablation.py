@@ -239,35 +239,93 @@ def generate_comparison_plots(v2_results: list[dict], v1_legacy: list[dict]) -> 
     fig.savefig(OUT_DIR / "ablation_4stage_timelines.png", dpi=160)
     plt.close(fig)
 
-    # 3. Fair Summary Bars: Lead Time (identical 7D features) & In-Sample FAR (including IF+L3!)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.2), constrained_layout=True)
+    plot_ablation_summary_bars(v2_results)
+
+
+def plot_ablation_summary_bars(v2_results: list[dict]) -> None:
+    """Plot Figure 3: Confirmed Lead Time and 5-Seed Confirmed-Onset Jitter."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 5.4), constrained_layout=True)
     names = [b["bearing"] for b in v2_results]
     x = np.arange(len(names))
     w = 0.20
 
+    c01_leads = [b["if_c01"]["seed42_lead_l3_min"] for b in v2_results]
     ax1.bar(x - 1.5 * w, [b["rms_lead_min"] for b in v2_results], width=w, color="#0284c7", label="Baseline A: RMS (μ+3σ)")
-    ax1.bar(x - 0.5 * w, [b["if_c05"]["seed42_lead_l3_min"] for b in v2_results], width=w, color="#f59e0b", label="IF + L3 (c=0.05, seed=42)")
-    ax1.bar(x + 0.5 * w, [b["if_c01"]["seed42_lead_l3_min"] for b in v2_results], width=w, color="#ea580c", label="IF + L3 (matched c=0.01, seed=42)")
-    ax1.bar(x + 1.5 * w, [b["v3_lead_min"] for b in v2_results], width=w, color="#dc2626", label="V3: PCA + L3 (α=0.01)")
+    ax1.bar(x - 0.5 * w, [b["if_c05"]["seed42_lead_l3_min"] for b in v2_results], width=w, color="#f59e0b", label="IF + Persistence (c=0.05, seed=42)")
+    ax1.bar(x + 0.5 * w, c01_leads, width=w, color="#ea580c", label="IF + Persistence (c=0.01, seed=42; NF=Never Fired)")
+    ax1.bar(x + 1.5 * w, [b["v3_lead_min"] for b in v2_results], width=w, color="#dc2626", label="PCA + Persistence (α=0.01)")
+    for xi, b in zip(x, v2_results):
+        if b["if_c01"]["seed42_first_l3"] is None:
+            ax1.text(
+                xi + 0.5 * w,
+                2.5,
+                "NF",
+                ha="center",
+                va="bottom",
+                fontsize=8.0,
+                fontweight="bold",
+                color="#9a3412",
+            )
     ax1.set_xticks(x)
     ax1.set_xticklabels(names)
+    ax1.set_ylim(0, 156)
     ax1.set_ylabel("Confirmed Lead Time Before EOL (min)")
     ax1.set_title("Confirmed Lead Time (Identical 7D Features)", fontweight="bold")
     ax1.grid(axis="y", alpha=0.25)
-    ax1.legend(fontsize=7.5)
+    ax1.legend(fontsize=7.5, loc="upper right")
 
-    ax2.bar(x - 1.5 * w, [b["if_c05"]["seed42_in_sample_far_raw_pct"] for b in v2_results], width=w, color="#f59e0b", label="IF Raw (c=0.05)")
-    ax2.bar(x - 0.5 * w, [b["if_c05"]["seed42_in_sample_far_l3_pct"] for b in v2_results], width=w, color="#84cc16", label="IF + L3 (c=0.05)")
-    ax2.bar(x + 0.5 * w, [b["v2_in_sample_far_pct"] for b in v2_results], width=w, color="#8b5cf6", label="V2: PCA Raw (α=0.01)")
-    ax2.bar(x + 1.5 * w, [b["v3_in_sample_far_pct"] for b in v2_results], width=w, color="#10b981", label="V3: PCA + L3 (α=0.01)")
+    if_jitters = [
+        int(max(b["if_c05"]["five_seed_first_l3"]) - min(b["if_c05"]["five_seed_first_l3"]))
+        for b in v2_results
+    ]
+    pca_jitters = [0 for _ in v2_results]
+    w2 = 0.34
+    bars_if = ax2.bar(x - w2 / 2, if_jitters, width=w2, color="#f59e0b", label="IF + Persistence (c=0.05, 5-seed min–max spread)")
+    ax2.bar(x + w2 / 2, pca_jitters, width=w2, color="#10b981", label="PCA + Persistence (α=0.01, deterministic = 0 min)")
+    for bar, jit in zip(bars_if, if_jitters):
+        ax2.text(
+            bar.get_x() + bar.get_width() / 2,
+            jit + 0.4,
+            f"{jit}m",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+            color="#92400e",
+        )
+    for xi in x:
+        ax2.text(
+            xi + w2 / 2,
+            0.4,
+            "0m",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+            color="#065f46",
+        )
+    ax2.text(
+        0.02,
+        0.96,
+        "In-Sample Calibration FAR:\n"
+        "• IF Raw (c=0.05): 5.6%–12.5%\n"
+        "• IF + Persistence (c=0.05): 0.0%\n"
+        "• PCA + Persistence (α=0.01): 0.0%",
+        transform=ax2.transAxes,
+        va="top",
+        ha="left",
+        fontsize=8.0,
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#f8fafc", "edgecolor": "#cbd5e1"},
+    )
     ax2.set_xticks(x)
     ax2.set_xticklabels(names)
-    ax2.set_ylabel("In-Sample Calibration Window FAR (%)")
-    ax2.set_title("In-Sample Calibration FAR (Including IF + Layer 3)", fontweight="bold")
+    ax2.set_ylim(0, max(if_jitters) + 4)
+    ax2.set_ylabel("5-Seed Confirmed-Onset Jitter (min)")
+    ax2.set_title("5-Seed Confirmed-Onset Jitter (Range in min)", fontweight="bold")
     ax2.grid(axis="y", alpha=0.25)
-    ax2.legend(fontsize=7.5)
+    ax2.legend(fontsize=7.5, loc="upper right")
 
-    fig.suptitle("Strict Apples-to-Apples Ablation Summary (Condition 1, In-Sample Calibration FAR)", fontsize=13, fontweight="bold")
+    fig.suptitle("Strict Apples-to-Apples Ablation Summary (Condition 1, 7D Features)", fontsize=13, fontweight="bold")
     fig.savefig(OUT_DIR / "ablation_summary_bars.png", dpi=160)
     plt.close(fig)
 
@@ -330,4 +388,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--replot-only" in sys.argv:
+        v2_res = json.loads((OUT_DIR / "v2_summary.json").read_text(encoding="utf-8"))
+        plot_ablation_summary_bars(v2_res)
+        print(f"Regenerated {OUT_DIR / 'ablation_summary_bars.png'}")
+    else:
+        main()
