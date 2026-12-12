@@ -2,7 +2,7 @@
 
 **Author:** Animesh · **Affiliation:** B.Tech. Mechanical Engineering, Indian Institute of Information Technology, Design and Manufacturing (IIITDM) Kurnool  
 **Contact:** [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com) · **Date:** `2026-12-12`  
-**Repository:** [https://github.com/Animesh3547/Tier3_PdM_System](https://github.com/Animesh3547/Tier3_PdM_System) (Branch: `exp/v2`)  
+**Repository:** [https://github.com/Animesh3547/Tier3_PdM_System](https://github.com/Animesh3547/Tier3_PdM_System) (Branch: `exp/PCA`)  
 **Evaluation Scope:** XJTU-SY Rolling Element Bearing Accelerated Life Dataset (`9,216` `1.28 s` snapshots across `15` bearings and `3` speed/load regimes) · **Hardware Target:** Single-Core CPU (`20.26 ms/frame` mean Causal Auto-Band inference)
 
 ---
