@@ -1,8 +1,7 @@
-"""Page 2 — Physical Diagnosis: STFT Spectrogram, Hilbert Envelope & Kinematic Attribution."""
+"""Page 2 — Physical Diagnosis: Kinematic Attribution, Hilbert Envelope, Raw FFT & STFT."""
 
 import altair as alt
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -10,62 +9,147 @@ from data_provider import compute_snapshot_spectra
 
 results = st.session_state.get("inference_results")
 
-st.title("Physical Diagnosis — STFT & Hilbert Envelope")
+st.title("Physical Diagnosis — Kinematic Attribution & Spectra")
 
 if not results:
     st.info(
-        "No active dataset run. Select a bearing in **Sidebar → 1. Select Bearing Run (XJTU-SY)** "
-        "or upload files in Option 2 to inspect STFT spectrograms and kinematic envelope spectra."
+        "No active monitoring run. Use **Sidebar → Workflow A (Custom 3-Step Diagnosis)** or "
+        "**Workflow B (1-Click XJTU-SY Benchmark)** to load data before inspecting physical spectra."
     )
     st.stop()
 
 records = results["records"]
-signals = results["signals"]
 cfg = results["config"]
-band_medians = results["baseline_meta"].get("baseline_band_medians")
+is_dual_axis = results.get("axis_mode") == "Dual-Axis OR"
 
 labels = [
-    f"#{r['snapshot']} — {r['label']} ({'ALARM' if r['is_confirmed'] else ('WARN' if r['is_anomalous'] else 'OK')})"
+    f"#{r['snapshot']} — {r['label']} [{'ALARM' if r['is_confirmed'] else ('WARN' if r['is_anomalous'] else 'OK')}]"
     for r in records
 ]
-# Default to penultimate severe snapshot if available (before final peak dropoff) or latest alarm
+
+run_sig = f"{results.get('run_source', '')}_{results.get('ran_at', '')}"
 default_idx = max(0, len(records) - 2) if len(records) > 2 else len(records) - 1
-selected_idx = st.selectbox(
+if st.session_state.get("diag_run_sig") != run_sig:
+    st.session_state["diag_run_sig"] = run_sig
+    st.session_state["diag_snap_idx"] = default_idx
+
+first_alarm_idx = next((i for i, r in enumerate(records) if r["is_confirmed"]), None)
+
+ctrl1, ctrl2, ctrl3 = st.columns([2.2, 1.0, 1.0])
+if ctrl2.button("First Alarm", disabled=(first_alarm_idx is None), width="stretch", key="diag_jump_first"):
+    st.session_state["diag_snap_idx"] = first_alarm_idx
+if ctrl3.button("Penultimate", width="stretch", key="diag_jump_penult"):
+    st.session_state["diag_snap_idx"] = default_idx
+
+cur_idx = min(int(st.session_state.get("diag_snap_idx", default_idx)), len(records) - 1)
+selected_idx = ctrl1.selectbox(
     "Inspect Snapshot",
     options=range(len(records)),
-    index=default_idx,
+    index=cur_idx,
     format_func=lambda i: labels[i],
+    key="diag_snap_select",
 )
-
+st.session_state["diag_snap_idx"] = selected_idx
 rec = records[selected_idx]
-signal = signals[rec["snapshot"]]
+
+if is_dual_axis:
+    axis_choice = st.radio(
+        "Physical Axis to Inspect",
+        options=["Auto (Worst-Case)", "Horizontal_vibration_signals", "Vertical_vibration_signals"],
+        index=0,
+        horizontal=True,
+        key="diag_axis_choice",
+    )
+    if axis_choice == "Horizontal_vibration_signals":
+        inspect_axis = "Horizontal"
+    elif axis_choice == "Vertical_vibration_signals":
+        inspect_axis = "Vertical"
+    else:
+        inspect_axis = rec.get("active_detail_axis", "Horizontal")
+
+    axis_bundle = results["h_results"] if inspect_axis == "Horizontal" else results["v_results"]
+    axis_rec = axis_bundle["records"][selected_idx]
+    signal = axis_bundle["signals"][rec["snapshot"]]
+    band_medians = axis_bundle["baseline_meta"].get("baseline_band_medians")
+    st.caption(
+        f"Inspecting `{inspect_axis}` axis · Triggered Axis (OR): `{rec.get('triggered_axis', 'None')}`"
+    )
+else:
+    axis_rec = rec
+    signal = results["signals"][rec["snapshot"]]
+    band_medians = results["baseline_meta"].get("baseline_band_medians")
+
+if not axis_rec["sensor_valid"]:
+    st.error(f"Snapshot #{rec['snapshot']} rejected by Layer 1 Sensor Gate: `{axis_rec['sensor_status']}`.")
+    st.stop()
+
 spec = compute_snapshot_spectra(signal, cfg, baseline_band_medians=band_medians)
 kin = spec["kinematics"]
+sec_faults = spec.get("secondary_active_faults", [])
 
+# --- 4 KPI CARDS ---
 m1, m2, m3, m4 = st.columns(4)
-m1.metric("Sensor Gate", rec["sensor_status"])
+m1.metric("Sensor Gate", axis_rec["sensor_status"])
 m2.metric("Health Index", f"{rec['health_score']:.1f}%" if rec["health_score"] is not None else "N/A")
-m3.metric("Persistence", f"{rec['persistence_count']} / {results['trigger_threshold']}")
-m4.metric("Dominant Fault", spec["dominant_fault"])
+m3.metric("Persistence (M/5)", f"{rec['persistence_count']} / {results['trigger_threshold']}")
+m4.metric("Primary Attributed Fault", spec["dominant_fault"])
 
-# --- STFT SPECTROGRAM (JUSTIFYING THE RESONANCE BAND) ---
-st.subheader("STFT Spectrogram & Structural Resonance Band")
-fig, ax = plt.subplots(figsize=(11, 3.0), constrained_layout=True)
-mesh = ax.pcolormesh(spec["stft_t"], spec["stft_f"], spec["stft_db"], shading="gouraud", cmap="inferno")
-low_hz, high_hz = cfg["resonance_band"]
-ax.axhline(low_hz, color="#22d3ee", linestyle="--", linewidth=1.4, label=f"Resonance Band ({low_hz}–{high_hz} Hz)")
-ax.axhline(high_hz, color="#22d3ee", linestyle="--", linewidth=1.4)
-ax.set_ylabel("Frequency (Hz)")
-ax.set_xlabel("Time within Snapshot (s)")
-ax.set_title(f"Snapshot #{rec['snapshot']} ({rec['label']}) — Short-Time Fourier Transform (dB)")
-ax.legend(loc="upper right", fontsize=8.5)
-fig.colorbar(mesh, ax=ax, label="Power (dB)")
-st.pyplot(fig, width="stretch")
-plt.close(fig)
+if sec_faults:
+    st.caption(f"Secondary Active Faults (above noise-floor guard): `{', '.join(sec_faults)}`")
 
 st.divider()
 
-# --- HILBERT ENVELOPE & RAW FFT SPECTRA ---
+# --- SECTION 1 (TOP PRIORITY): BASELINE-RELATIVE KINEMATIC BAND GROWTH TABLE ---
+st.subheader("1. Baseline-Relative Kinematic Band Growth")
+ratios = spec["growth_ratios"]
+flags = spec["fault_flags"]
+dominant = spec["dominant_fault"]
+
+fault_rows_spec = [
+    ("Outer_Race_BPFO", "Outer Race (BPFO, 1x–3x)", "Hilbert Envelope", kin["BPFO"]),
+    ("Inner_Race_BPFI", "Inner Race (BPFI, 1x–3x ± 1X)", "Hilbert Envelope", kin["BPFI"]),
+    ("Cage_Defect_FTF", "Cage Defect (FTF, 1x–2x)", "Hilbert Envelope", kin["FTF"]),
+    ("Rolling_Element_BSF", "Rolling Element (BSF, 1x–2x)", "Hilbert Envelope", kin["BSF"]),
+    ("Unbalance_1X_RPM", "Unbalance (1X RPM)", "Raw FFT", kin["1X"]),
+    ("Misalignment_2X_RPM", "Misalignment (2X RPM)", "Raw FFT", kin["2X"]),
+]
+
+table_rows = []
+for key, label, spectrum_src, fund_hz in fault_rows_spec:
+    if key == dominant and flags.get(key, False):
+        status = "Primary"
+    elif flags.get(key, False):
+        status = "Secondary Active"
+    else:
+        status = "Clear"
+    table_rows.append(
+        {
+            "Fault Component": label,
+            "Spectrum": spectrum_src,
+            "Fundamental (Hz)": round(fund_hz, 2),
+            "Growth vs Baseline": f"{ratios[key]:.2f}x",
+            "Status": status,
+        }
+    )
+
+attr_df = pd.DataFrame(table_rows)
+
+
+def _style_status_row(row: pd.Series) -> list[str]:
+    if row["Status"] == "Primary":
+        return ["background-color: rgba(239, 68, 68, 0.14); font-weight: 600;"] * len(row)
+    if row["Status"] == "Secondary Active":
+        return ["background-color: rgba(245, 158, 11, 0.14);"] * len(row)
+    return [""] * len(row)
+
+
+st.dataframe(attr_df.style.apply(_style_status_row, axis=1), hide_index=True, width="stretch")
+
+st.divider()
+
+# --- SECTION 2: SIDE-BY-SIDE HILBERT ENVELOPE & RAW FFT SPECTRA ---
+st.subheader("2. Hilbert Envelope & Raw FFT Spectra")
+low_hz, high_hz = cfg["resonance_band"]
 max_nyq = float(cfg["sample_rate"]) / 2.0
 freq_max = st.slider(
     "Diagnostic Spectrum Zoom Ceiling (Hz)",
@@ -78,7 +162,8 @@ freq_max = st.slider(
 col_env, col_fft = st.columns(2)
 
 with col_env:
-    st.subheader(f"Hilbert Envelope Spectrum ({low_hz}–{high_hz} Hz)")
+    st.markdown(f"**Hilbert Envelope Spectrum ({low_hz}–{high_hz} Hz)**")
+    st.caption("DC-removed envelope demodulation inside the structural resonance band, overlaid with theoretical bearing fault frequencies.")
     mask_env = (spec["env_xf"] >= 1.0) & (spec["env_xf"] <= freq_max)
     env_df = pd.DataFrame({"Frequency (Hz)": spec["env_xf"][mask_env], "Amplitude (g)": spec["env_yf"][mask_env]})
 
@@ -112,7 +197,8 @@ with col_env:
     st.altair_chart((env_line + env_rules).properties(height=320).interactive(), width="stretch")
 
 with col_fft:
-    st.subheader("Raw Hann-Windowed FFT Spectrum")
+    st.markdown("**Raw Hann-Windowed FFT Spectrum**")
+    st.caption("Coherent-gain normalized low-frequency spectrum highlighting 1X–3X shaft rotational harmonics.")
     mask_fft = (spec["raw_xf"] >= 1.0) & (spec["raw_xf"] <= freq_max)
     fft_df = pd.DataFrame({"Frequency (Hz)": spec["raw_xf"][mask_fft], "Amplitude (g)": spec["raw_yf"][mask_fft]})
 
@@ -144,55 +230,18 @@ with col_fft:
     )
     st.altair_chart((fft_line + fft_rules).properties(height=320).interactive(), width="stretch")
 
-# --- KINEMATIC ENERGY GROWTH TABLE ---
-st.subheader("Baseline-Relative Kinematic Band Growth")
-ratios = spec["growth_ratios"]
-flags = spec["fault_flags"]
+st.divider()
 
-attr_df = pd.DataFrame(
-    [
-        {
-            "Fault Component": "Outer Race (BPFO, 1x–3x)",
-            "Spectrum": "Hilbert Envelope",
-            "Fundamental (Hz)": round(kin["BPFO"], 2),
-            "Growth vs Baseline": f"{ratios['Outer_Race_BPFO']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Outer_Race_BPFO"] else "Clear",
-        },
-        {
-            "Fault Component": "Inner Race (BPFI, 1x–3x ± 1X)",
-            "Spectrum": "Hilbert Envelope",
-            "Fundamental (Hz)": round(kin["BPFI"], 2),
-            "Growth vs Baseline": f"{ratios['Inner_Race_BPFI']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Inner_Race_BPFI"] else "Clear",
-        },
-        {
-            "Fault Component": "Cage Defect (FTF, 1x–2x)",
-            "Spectrum": "Hilbert Envelope",
-            "Fundamental (Hz)": round(kin["FTF"], 2),
-            "Growth vs Baseline": f"{ratios['Cage_Defect_FTF']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Cage_Defect_FTF"] else "Clear",
-        },
-        {
-            "Fault Component": "Rolling Element (BSF, 1x–2x)",
-            "Spectrum": "Hilbert Envelope",
-            "Fundamental (Hz)": round(kin["BSF"], 2),
-            "Growth vs Baseline": f"{ratios['Rolling_Element_BSF']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Rolling_Element_BSF"] else "Clear",
-        },
-        {
-            "Fault Component": "Unbalance (1X RPM)",
-            "Spectrum": "Raw FFT",
-            "Fundamental (Hz)": round(kin["1X"], 2),
-            "Growth vs Baseline": f"{ratios['Unbalance_1X_RPM']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Unbalance_1X_RPM"] else "Clear",
-        },
-        {
-            "Fault Component": "Misalignment (2X RPM)",
-            "Spectrum": "Raw FFT",
-            "Fundamental (Hz)": round(kin["2X"], 2),
-            "Growth vs Baseline": f"{ratios['Misalignment_2X_RPM']:.1f}x",
-            "Attributed": "ACTIVE" if flags["Misalignment_2X_RPM"] else "Clear",
-        },
-    ]
-)
-st.dataframe(attr_df, hide_index=True, width="stretch")
+# --- SECTION 3: STFT SPECTROGRAM & STRUCTURAL RESONANCE BAND ---
+st.subheader("3. STFT Spectrogram & Structural Resonance Band")
+fig, ax = plt.subplots(figsize=(11, 3.0), constrained_layout=True)
+mesh = ax.pcolormesh(spec["stft_t"], spec["stft_f"], spec["stft_db"], shading="gouraud", cmap="inferno")
+ax.axhline(low_hz, color="#22d3ee", linestyle="--", linewidth=1.4, label=f"Resonance Band ({low_hz}–{high_hz} Hz)")
+ax.axhline(high_hz, color="#22d3ee", linestyle="--", linewidth=1.4)
+ax.set_ylabel("Frequency (Hz)")
+ax.set_xlabel("Time within Snapshot (s)")
+ax.set_title(f"Snapshot #{rec['snapshot']} ({rec['label']}) — Short-Time Fourier Transform (dB)")
+ax.legend(loc="upper right", fontsize=8.5)
+fig.colorbar(mesh, ax=ax, label="Power (dB)")
+st.pyplot(fig, width="stretch")
+plt.close(fig)
