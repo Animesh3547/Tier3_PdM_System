@@ -111,7 +111,7 @@ python -m venv .venv
 Tier3_PdM_System/
 ├── edge_pipeline/      # Core 5-stage DSP, PCA, persistence, kinematic & HI modules + config.json
 ├── dashboard/          # 2-page Streamlit workbench (app.py, data_provider.py, views/)
-├── benchmarks/         # Ablation, 15-bearing, and Causal Auto-Band benchmark scripts & verified JSON outputs (local reproduction scripts; excluded from exp/PCA Git tree)
+├── benchmarks/         # Ablation, 15-bearing, and Causal Auto-Band scripts & verified JSON/PNG outputs (local reproduction suite; untracked from Git tree)
 ├── images/             # Verified architecture & benchmark visuals rendered in README & REPORT
 ├── tests/              # Pytest sanity/integration suite & CDC exactness verification
 ├── REPORT.md           # Full technical evaluation (tables, proofs & appendix)
