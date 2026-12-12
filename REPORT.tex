@@ -1,0 +1,406 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage[colorlinks=true,linkcolor=darkcharcoal,urlcolor=darkcharcoal,citecolor=darkcharcoal]{hyperref}
+
+% Color Palette (document_publishing.md)
+\definecolor{darkcharcoal}{HTML}{1F2937}
+\definecolor{slategrey}{HTML}{4B5563}
+\definecolor{lightgrey}{HTML}{F8F9FA}
+\definecolor{bordergrey}{HTML}{D1D5DB}
+\definecolor{tableheader}{HTML}{E5E7EB}
+\definecolor{highlightgreen}{HTML}{ECFDF5}
+\definecolor{accentblue}{HTML}{1E40AF}
+
+\color{darkcharcoal}
+
+% Page setup (fancyhdr)
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{slategrey}\texttt{Tier3\_PdM\_System} (Branch \texttt{exp/v2})}
+\fancyhead[R]{\small\color{slategrey}15-Bearing Technical Evaluation}
+\fancyfoot[L]{\small\color{slategrey}\texttt{REPORT.md} / \texttt{REPORT.tex} / \texttt{REPORT.pdf}}
+\fancyfoot[R]{\small\color{slategrey}Page \thepage}
+
+% Section styling (titlesec)
+\titleformat{\section}{\color{darkcharcoal}\Large\bfseries}{\thesection.}{0.8em}{}[\color{bordergrey}\titlerule]
+\titleformat{\subsection}{\color{darkcharcoal}\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\color{slategrey}\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{4.0ex plus 1ex minus .2ex}{2.2ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3.0ex plus 0.8ex minus .2ex}{1.6ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.2ex plus 0.6ex minus .2ex}{1.2ex plus .2ex}
+
+% Tables & TOC
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setcounter{tocdepth}{2}
+
+% Callout Card Environment
+\newenvironment{callout}[1]{%
+  \par\vspace{3mm}
+  \noindent
+  \begin{tabular}{|p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth}|}
+  \hline
+  \rowcolor{lightgrey}
+  \textbf{\color{darkcharcoal}#1}\vspace{1.5mm}\\
+}{%
+  \\\hline
+  \end{tabular}
+  \vspace{3mm}\par
+}
+
+\begin{document}
+
+% Title & Metadata Block
+\begin{center}
+  {\LARGE\bfseries 15-Bearing Condition Monitoring \& Fault Attribution Evaluation\par}
+  \vspace{2.5mm}
+  {\large\bfseries\color{slategrey}\texttt{Tier3\_PdM\_System} — XJTU-SY Conditions 1, 2, and 3 Technical Report\par}
+  \vspace{3.5mm}
+  {\small
+    \textbf{Dataset:} XJTU-SY (15 Bearings, $9{,}216$ Snapshots) \quad \textbullet \quad
+    \textbf{Branch:} \texttt{exp/v2} \quad \textbullet \quad
+    \textbf{CPU Compute:} $20.26\,\text{ms/frame}$ Mean (\texttt{causal\_auto})
+  \par}
+\end{center}
+\vspace{2mm}
+{\color{bordergrey}\hrule height 1.0pt}
+\vspace{3mm}
+
+\tableofcontents
+\vspace{4mm}
+{\color{bordergrey}\hrule height 0.5pt}
+\vspace{3mm}
+
+\section{Executive Summary \& Scope Boundaries}
+
+Across all \textbf{15 XJTU-SY run-to-failure bearings ($9{,}216$ snapshots, Conditions 1--3)}, pairing standardized 7D signal descriptors with PCA ($T^2$ and $Q$-residual) control charts and a 3-of-5 temporal persistence filter delivered confirmed alarms \textbf{29 to $2{,}073\,\text{min}$ before end-of-life (EOL)}. Relative to a broadband RMS threshold ($\mu + 3\sigma$), the horizontal-axis PCA pipeline gained \textbf{+8 to $+1{,}877\,\text{min}$} on gradual degradation runs while matching or lagging RMS by \textbf{-3 to +2 min} on rapid fractures (\texttt{Bearing2\_4}, \texttt{Bearing2\_5}, \texttt{Bearing1\_2}). Switching from offline presets to \textbf{zero-leakage causal band selection} (\texttt{causal\_auto}) maintained \textbf{12 / 15} late dominant-fault matches, with a \textbf{$0.00\,\text{min}$ median lead delta} ($-4.53\,\text{min}$ mean, $[-53, +8]\,\text{min}$ range). Across all $9{,}216$ snapshots, the Health Indicator yielded \textbf{0 zero-clipped ($0.0\%$) frames} (median Spearman $\rho = -0.934$). In-sample calibration FAR was \textbf{$0.0\%$} on \textbf{14 / 15} bearings ($3.16\%$ retrospective and $1.84\%$ zero-leakage on \texttt{Bearing3\_1}), whereas cross-bearing out-of-sample FAR reached \textbf{$88.1\%$--$99.2\%$}, making per-asset calibration mandatory.
+
+\begin{callout}{Scope Boundary --- Anomaly Detection \& Attribution, Not Prognostic RUL}
+This pipeline implements deterministic statistical control charts ($T^2/Q$), analytical Hilbert-envelope kinematic attribution, and an uncalibrated empirical Health Indicator (HI). It does \textbf{not} solve physical crack-propagation equations or estimate Remaining Useful Life (RUL) or calibrated failure probabilities.
+\end{callout}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{benchmarks/phase3_results/lifecycle_representative.png}
+  \caption{Representative lifecycle trajectories (\texttt{Bearing1\_4} Cage, \texttt{Bearing2\_5} Outer Race, \texttt{Bearing3\_1} Outer Race) contrasting raw broadband RMS (right axis) against log-scaled normalized $T^2$ and $Q$-residual curves, $99\%$ control limits, and first confirmed alarm markers.}
+  \label{fig:lifecycle}
+\end{figure}
+
+\section{Motivation \& Baseline Failure Modes}
+
+An earlier prototype trained a convolutional neural network (CNN) on 70 spectrogram images and achieved high apparent accuracy, yet suffered severe small-sample overfitting and failed under cross-dataset shift onto NASA IMS bearings. That failure motivated replacing small-data black-box classifiers with deterministic vibration signal processing and multivariate control charts calibrated directly on each machine's healthy commissioning window.
+
+Condition 1 (\texttt{35Hz12kN}) benchmarks exposed two concrete failure modes of simpler baselines:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Broadband RMS ($\mu + 3\sigma$) Blindness:} Early high-frequency modulation and cage instability (\texttt{Bearing1\_4}, \texttt{Bearing3\_1}, \texttt{Bearing3\_4}) carry negligible total variance initially, leaving raw RMS flat long after spectral shape shifts begin.
+  \item \textbf{Isolation Forest \& Unscaled L2 Clipping:} On identical 7D features across 5 random seeds, \texttt{IsolationForest(contamination=0.05)} exhibited \textbf{5--18 min seed jitter} in confirmed alarm onset and triggered \textbf{$5.6\%$--$12.5\%$} raw in-sample calibration alarms. Legacy unscaled Euclidean distance also clipped \textbf{189 / 616} Condition 1 frames ($[45, 101, 31, 1, 11]$) to $0.0\%$ long before failure.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{benchmarks/v2_results/v1_vs_v2_health_comparison.png}
+  \caption{Legacy unscaled Euclidean HI clips early to $0.0\%$ on all five Condition 1 bearings ($189/616$ frames), whereas the normalized statistical HI (\texttt{health\_tracker.py}) preserves a continuous downward slope to EOL ($0/616$ zero-clipped frames).}
+  \label{fig:v1v2}
+\end{figure}
+
+\section{Five-Layer Methodology \& Model Trade-Offs}
+
+The \texttt{edge\_pipeline/} architecture processes each one-second vibration block through five deterministic stages:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Signal Integrity Gate (\texttt{sensor\_health.py}):} Rejects corrupted telemetry (\texttt{NaN}/\texttt{Inf}, flatline variance $< 10^{-8}$, rail clipping $> 50.0\,\text{g}$, DC bias $> 25.0\,\text{g}$) and resets persistence buffers before corrupt blocks enter statistical memory.
+  \item \textbf{PCA Statistical Anomaly Detector (\texttt{anomaly\_funnel.py}):} Standardizes 7D descriptors (RMS, Kurtosis, Crest Factor, Skewness, 1X, 2X, and HF Band RMS) against baseline $(\bm{\mu}, \bm{\sigma})$ and monitors Hotelling's $T^2$ and Jackson--Mudholkar $Q$:
+  \begin{equation}
+    T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad
+    Q = \lVert \mathbf{z} - \mathbf{P}\mathbf{P}^T\mathbf{z} \rVert_2^2 \le Q_{\lim}
+  \end{equation}
+  \begin{equation}
+    S = \sqrt{\frac{1}{2}\left[\left(\frac{T^2}{T^2_{\lim}}\right)^2 + \left(\frac{Q}{Q_{\lim}}\right)^2\right]}
+  \end{equation}
+  PCA Feature Contributions (CDC for $T^2$ and $e_j^2$ for $Q$) guarantee non-negative exact additivity ($\sum_j c_j^{T^2} = T^2$, $\sum_j c_j^Q = Q$).
+  \item \textbf{Temporal Persistence Filter \& Dual-Axis OR:} Implemented in \texttt{temporal\_persistence\_gate.py} and \texttt{pipeline\_runner.py}; latches alarms only after $M = 3$ breaches within $W = 5$ frames ($T^2 > T^2_{\lim}$ or $Q > Q_{\lim}$), with optional Dual-Axis OR fusing Horizontal and Vertical axes.
+  \item \textbf{Hilbert Envelope Spectral Attribution (\texttt{kinematic\_dsp.py}):} Applies bandpass filtering to confirmed frames, demodulates via Hilbert envelope, and evaluates narrow-band growth ratios using disjoint windows capped at $\min(\max(2.5\,\text{Hz}, 0.02 f_0)$, $3.5\,\text{Hz}$, $0.45\,\Delta_{\text{nearest}})$. In \texttt{causal\_auto} mode, Layer 2 uses $[2{,}000, 12{,}400]\,\text{Hz}$ while Layer 4 picks the band ($[2\text{--}6]$, $[4\text{--}8]$, or $[8\text{--}12.4]\,\text{kHz}$) maximizing Parseval RMS growth relative to healthy medians.
+  \item \textbf{Empirical Health Indicator Tracker (\texttt{health\_tracker.py}):} Applies EWMA smoothing ($\alpha = 0.35$) to $S$ and maps $\tilde{S}$ into $[0, 100\%]$ via $\text{HI} = 100 - 10\tilde{S}$ ($\tilde{S} \le 1$) and $\text{HI} = 90\exp(-0.35\ln(1 + \tilde{S} - 1))$ ($\tilde{S} > 1$).
+\end{enumerate}
+
+\subsection{Small-$n$ Covariance Stability \& Model Selection Trade-Off}
+
+Fitting 7D PCA on short runs ($n = 8\text{--}24$) risks rank deficiency. Component count is capped at $k = \max(1, \min(k_{90\%}, p - 1, \lfloor n/3 \rfloor))$ to preserve residual variance for $Q$, with eigenvalue floors ($\lambda_i \ge 10^{-4}$, $\lambda_j^{\text{res}} \ge 10^{-6}$) and Hotelling's finite-sample $F$-multiplier. Still, \textbf{$n = 8$ (\texttt{Bearing1\_5}, \texttt{Bearing2\_4}) marks PCA's lower statistical floor}: on \texttt{Bearing1\_5} ($n=8, k=2$), $T^2_{\lim}$ widens \textbf{5.25$\times$} above empirical \texttt{p99} ($28.678$ vs.\ $5.460$), trading $T^2$ sensitivity for unseen false-alarm protection while in-sample \texttt{p99} collapses to the sample maximum.
+
+Linear PCA was selected \textbf{strictly for small-$n$ stability}, not universal superiority over nonlinear or multimodal models:
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l Y Y}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Model Alternative} & \textbf{Exact Blind Spot Addressed} & \textbf{Minimum Data / Regime Requirement} \\
+    \midrule
+    Ledoit--Wolf Shrinkage Mahalanobis & Ill-conditioned covariance inversion at tiny $n$ without rank truncation & Small stationary baseline ($n \ge 8\text{--}15$); unimodal Gaussian \\
+    Kernel PCA / One-Class SVM (RBF) & Nonlinear healthy manifolds (curved load-amplitude couplings) & Moderate stationary healthy set ($n \ge 50\text{--}200$) \\
+    GMM / Regime-Conditioned PCA & Shifting speed and load operating regimes where global $(\bm{\mu}, \bm{\Sigma})$ fails & Multi-regime healthy samples covering each operating state \\
+    Isolation Forest / Autoencoders & Arbitrary non-Gaussian multimodality without parametric tail limits & Large diverse healthy datasets ($n \ge 200\text{--}1{,}000+$) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Model alternatives addressing specific blind spots of stationary linear PCA as calibration data volume increases.}
+  \label{tab:alternatives}
+\end{table}
+
+\section{15-Bearing Quantitative Evaluation \& Zero-Leakage Comparison}
+
+\subsection{Fair Condition 1 Model Ablation}
+
+Evaluating all Condition 1 detectors on identical 7D features and 15\% baselines ($[8{,}000, 12{,}400]\,\text{Hz}$, $n_{\text{base}} = 8\text{--}24$) isolates algorithmic behavior from legacy V1 bugs. Adding 3-of-5 persistence to \texttt{IsolationForest(contamination=0.05)} lowered its in-sample calibration FAR from $5.6\%$--$12.5\%$ to \textbf{$0.0\%$} on all 5 bearings, confirming that the persistence filter suppresses calibration trips. At matched $\alpha = 0.01$, however, \texttt{IsolationForest(contamination=0.01)} failed to fire before EOL across all 5 seeds on \texttt{Bearing1\_1} and \texttt{Bearing1\_4} (\texttt{[None]*5}), whereas PCA + persistence detected deterministically at \texttt{\#22} ($101\,\text{m}$) and \texttt{\#32} ($90\,\text{m}$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{benchmarks/v2_results/ablation_summary_bars.png}
+  \caption{Condition 1 apples-to-apples ablation across identical 7D features comparing confirmed detection lead times (left) and in-sample calibration FAR suppression once temporal persistence is active (right).}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{Master 15-Bearing Summary (Retrospective Condition Presets)}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{l l c c l Y}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Bearing (Cond, $N$)} & \textbf{Truth} & \textbf{RMS} & \textbf{PCA+L3 (Gain)} & \textbf{Late Fault (\texttt{\#N-1})} & \textbf{Primary Limitation / Note} \\
+    \midrule
+    \texttt{Bearing1\_1} (C1, 123) & Outer & 93m & 101m (\textbf{+8m}) & \texttt{BPFO} (\textbf{Yes}) & Vertical lagged Horizontal by 47m (\texttt{\#69}) \\
+    \texttt{Bearing1\_2} (C1, 161) & Outer & 125m & 127m (\textbf{+2m}) & \texttt{BPFO} (\textbf{Yes}) & Abrupt transition; RMS rises nearly together \\
+    \texttt{Bearing1\_3} (C1, 158) & Outer & 99m & 127m (\textbf{+28m}) & \texttt{BPFO} (\textbf{Yes}) & Broadband masking triggers secondary tones \\
+    \rowcolor{highlightgreen}
+    \texttt{Bearing1\_4} (C1, 122) & Cage & 34m & 90m (\textbf{+56m}) & \texttt{FTF} (\textbf{Yes}) & Post-base HI monotonicity 0.04 (kurtosis dip) \\
+    \texttt{Bearing1\_5} (C1, 52) & I+O & 22m & 29m (\textbf{+7m}) & \texttt{BPFO} (\textbf{Yes}) & Vertical +12m earlier (\texttt{\#11}); $N_{\text{base}}=8$ \\
+    \texttt{Bearing2\_1} (C2, 491) & Inner & 38m & 373m (\textbf{+335m}) & \texttt{FTF} (\textbf{Partial}) & 1X/2X onset drift; \texttt{BPFI} 258.1x sec. \\
+    \texttt{Bearing2\_2} (C2, 161) & Outer & 114m & 123m (\textbf{+9m}) & \texttt{BPFO} (\textbf{Yes}) & 96.2\% OOS FAR requires per-asset calibration \\
+    \texttt{Bearing2\_3} (C2, 533) & Cage & 405m & 437m (\textbf{+32m}) & \texttt{FTF} (\textbf{Yes}) & Post-base HI monotonicity 0.06 \\
+    \texttt{Bearing2\_4} (C2, 42) & Outer & 32m & 29m (\textbf{-3m}) & \texttt{BPFI} (\textbf{Partial}) & Abrupt 42m fracture; $M=3$ lags; \texttt{BPFO} 17.8x sec. \\
+    \texttt{Bearing2\_5} (C2, 339) & Outer & 217m & 216m (\textbf{-1m}) & \texttt{BPFO} (\textbf{Yes}) & Steep RMS step; Vertical +21m earlier (\texttt{\#102}) \\
+    \texttt{Bearing3\_1} (C3, 2538) & Outer & 196m & 2073m (\textbf{+1877m}) & \texttt{BPFO} (\textbf{Yes}) & 3.2\% cal.\ FAR; 125 dropouts; Mon=0.00 \\
+    \texttt{Bearing3\_2} (C3, 2496) & Multi & 1882m & 2068m (\textbf{+186m}) & \texttt{BPFI} (\textbf{Yes}) & Mon=0.03; all 4 faults $>8\times$, \texttt{BPFO} sec. \\
+    \texttt{Bearing3\_3} (C3, 371) & Inner & 29m & 265m (\textbf{+236m}) & \texttt{FTF} (\textbf{Partial}) & Broadband noise ties \texttt{BPFI} 45.8x; Vert.\ +42m \\
+    \texttt{Bearing3\_4} (C3, 1515) & Inner & 97m & 1241m (\textbf{+1144m}) & \texttt{BPFI} (\textbf{Yes}) & \texttt{BPFI} flags \texttt{\#1267} (993m post-PCA); Mon=0.03 \\
+    \texttt{Bearing3\_5} (C3, 114) & Outer & 42m & 80m (\textbf{+38m}) & \texttt{BPFO} (\textbf{Yes}) & Vertical +14m earlier (\texttt{\#20}); EOL HI 43.6\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Master 15-bearing evaluation under retrospective per-condition carrier bands (short labels: \texttt{BPFO}=\texttt{Outer\_Race\_BPFO}, \texttt{BPFI}=\texttt{Inner\_Race\_BPFI}, \texttt{FTF}=\texttt{Cage\_Defect\_FTF}; extended columns in Table~\ref{tab:extended15}).}
+  \label{tab:master15}
+\end{table}
+
+\subsection{Retrospective Offline Bands vs.\ Zero-Leakage Causal Auto-Band}
+
+Two distinct leakage boundaries separate offline benchmarking from live deployment:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Eliminated Carrier-Band Look-Ahead:} Per-condition presets ($[8\text{--}12.4\text{k}]$, $[4\text{--}8\text{k}]$, $[2\text{--}6\text{k}]\,\text{Hz}$) form an \textbf{offline upper bound} chosen from late-vs-healthy Parseval sub-band growth. Zero-leakage mode (\texttt{causal\_auto}) fixes Layer 2 at $[2{,}000, 12{,}400]\,\text{Hz}$ and selects the Layer 4 band causally from initial baseline medians.
+  \item \textbf{Remaining Offline Split Convention:} The $15\%$ split ($\max(8, \lfloor 0.15 N_{\text{total}} \rfloor)$) relies retrospectively on total run length; field deployment calibrates instead over a fixed commissioning window (e.g., first 20--30 min of verified healthy operation).
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l Y c c l l}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Bearing} & \textbf{Retro $\to$ Causal Band (\texttt{\#N-1})} & \textbf{Retro Lead} & \textbf{Zero-Leak Lead ($\Delta$)} & \textbf{Retro Match} & \textbf{Zero-Leak Match} \\
+    \midrule
+    \texttt{Bearing1\_1} & $[8000,12400] \to [8000,12400]$ & 101m & 100m (-1m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing1\_2} & $[8000,12400] \to [8000,12400]$ & 127m & 127m (+0m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing1\_3} & $[8000,12400] \to [8000,12400]$ & 127m & 125m (-2m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing1\_4} & $[8000,12400] \to [4000,8000]$ & 90m & 80m (-10m) & \texttt{FTF} (Yes) & \texttt{BSF} (No) \\
+    \texttt{Bearing1\_5} & $[8000,12400] \to [2000,6000]$ & 29m & 34m (+5m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing2\_1} & $[4000,8000] \to [2000,6000]$ & 373m & 372m (-1m) & \texttt{FTF} (No) & \texttt{FTF} (No) \\
+    \texttt{Bearing2\_2} & $[4000,8000] \to [2000,6000]$ & 123m & 116m (-7m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing2\_3} & $[4000,8000] \to [4000,8000]$ & 437m & 437m (+0m) & \texttt{FTF} (Yes) & \texttt{FTF} (Yes) \\
+    \texttt{Bearing2\_4} & $[4000,8000] \to [2000,6000]$ & 29m & 30m (+1m) & \texttt{BPFI} (No) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing2\_5} & $[4000,8000] \to [4000,8000]$ & 216m & 216m (+0m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing3\_1} & $[2000,6000] \to [2000,6000]$ & 2073m & 2020m (-53m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \texttt{Bearing3\_2} & $[2000,6000] \to [2000,6000]$ & 2068m & 2060m (-8m) & \texttt{BPFI} (Yes) & \texttt{BPFI} (Yes) \\
+    \texttt{Bearing3\_3} & $[2000,6000] \to [4000,8000]$ & 265m & 265m (+0m) & \texttt{FTF} (No) & \texttt{FTF} (No) \\
+    \texttt{Bearing3\_4} & $[2000,6000] \to [2000,6000]$ & 1241m & 1241m (+0m) & \texttt{BPFI} (Yes) & \texttt{BPFI} (Yes) \\
+    \texttt{Bearing3\_5} & $[2000,6000] \to [2000,6000]$ & 80m & 88m (+8m) & \texttt{BPFO} (Yes) & \texttt{BPFO} (Yes) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Retrospective per-condition presets vs.\ zero-leakage deployable mode (\texttt{causal\_auto}). Both modes achieve $12/15$ exact late dominant matches with $0.00\,\text{min}$ median lead delta.}
+  \label{tab:zeroleak}
+\end{table}
+
+Agreement stayed at \textbf{12 / 15} exact dominant matches in both modes (median delta \textbf{$0.00\,\text{min}$}, mean \textbf{$-4.53\,\text{min}$}, range $[-53, +8]\,\text{min}$). Zero-leakage cut \texttt{Bearing3\_1} baseline trips from $3.16\%$ to $1.84\%$ and resolved \texttt{Bearing2\_4} from \texttt{BPFI} to \texttt{BPFO}. On \texttt{Bearing1\_4}, nearly tied Parseval growth in $[4{,}000, 8{,}000]\,\text{Hz}$ ($1.488\times$) vs.\ $[8{,}000, 12{,}400]\,\text{Hz}$ ($1.472\times$) shifted selection to $[4{,}000, 8{,}000]\,\text{Hz}$, swapping dominant attribution from \texttt{FTF} to \texttt{BSF} (\texttt{FTF} remained secondary) while the wider universal detector band reduced lead by $10\,\text{min}$ ($90\text{m} \to 80\text{m}$).
+
+\subsection{Feature Contributions (Onset vs.\ Severe Wear) \& 5D vs.\ 7D Sensitivity}
+
+Mean $Q$-residual share shifts across the 15 bearings from mixed harmonic/impulsive onset (\texttt{1X Amp} $21.9\%$, \texttt{RMS} $20.1\%$, \texttt{HF Band RMS} $18.7\%$, \texttt{2X Amp} $17.9\%$, \texttt{Kurtosis} $10.2\%$) to \textbf{\texttt{RMS} dominance ($41.5\%$, top $Q$ driver on $11/15$ runs)} near failure, while $T^2$ CDC shifts from \texttt{2X Amp} ($23.5\%$), \texttt{Skewness} ($15.6\%$), \texttt{Kurtosis} ($15.5\%$), and \texttt{Crest Factor} ($13.6\%$) at onset to \textbf{\texttt{HF Band RMS} ($31.4\%$, $+22.3\,\text{pp}$)} and \textbf{\texttt{RMS} ($31.0\%$, $+18.9\,\text{pp}$)} at severe wear. Dropping \texttt{1X} and \texttt{2X} harmonics (5D vs.\ 7D ablation) reduced lead time on \textbf{9 / 15 runs} ($-605\text{m}$ on \texttt{Bearing3\_2}, $-107\text{m}$ on \texttt{Bearing2\_1}, $-76\text{m}$ on \texttt{Bearing3\_3}), tied \textbf{2 / 15}, and improved \textbf{4 / 15} (\texttt{Bearing2\_5} $+67\text{m}$, \texttt{Bearing3\_1} $+65\text{m}$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{benchmarks/phase3_results/onset_vs_severe_contributions.png}
+  \caption{Mean 15-bearing PCA feature contribution shares comparing first confirmed alarm (onset) against penultimate snapshot (severe wear) for $Q$-residual (left) and Hotelling's $T^2$ CDC (right).}
+  \label{fig:contrib}
+\end{figure}
+
+\section{Diagnostic Case Studies \& Extreme-Lead Credibility Audit}
+
+\subsection{Physical Spectral Proof (\texttt{Bearing1\_4} Cage \& \texttt{Bearing1\_5} Compound Fault)}
+
+On \texttt{Bearing1\_4} (Cage), broadband RMS dipped below the $0.408\,\text{g}$ healthy mean ($0.376\,\text{g}$ at \texttt{\#18}, $0.385\,\text{g}$ at \texttt{\#32}), crossing $\mu + 3\sigma$ $56\,\text{min}$ later at \texttt{\#88} ($0.492\,\text{g}$), while $[8{,}000, 12{,}400]\,\text{Hz}$ envelope demodulation resolved \texttt{FTF} ($13.49\,\text{Hz}$) and $2\times\text{FTF}$ ($26.98\,\text{Hz}$). On \texttt{Bearing1\_5}, Vertical latched permanently at \texttt{\#11} with 0 dropouts (\texttt{1X}: $+0.31\sigma \to +4.50\sigma$, \texttt{2X}: $+1.40\sigma \to +3.13\sigma$, \texttt{Kurtosis}: $-3.94\sigma$), and the $\pm 2\% / 3.5\,\text{Hz}$ overlap guard prevented \texttt{BPFI+1X} ($207.09\,\text{Hz}$) from bleeding into $2\times\text{BPFO}$ ($215.81\,\text{Hz}$), preserving \texttt{BPFO} $= 39.58\times$ (\texttt{BPFI} $= 9.08\times$ active).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{benchmarks/v2_results/case_study_bearing1_4.png}
+  \caption{\texttt{Bearing1\_4} STFT carrier energy (top) and Hilbert envelope spectrum (bottom), verifying resolved \texttt{FTF} ($13.49\,\text{Hz}$) and $2\times\text{FTF}$ ($26.98\,\text{Hz}$) modulation spikes inside $[8{,}000, 12{,}400]\,\text{Hz}$.}
+  \label{fig:case14}
+\end{figure}
+
+\subsection{Extreme-Lead Audit (\texttt{Bearing3\_1}, \texttt{Bearing3\_4}, \texttt{Bearing2\_1}) --- Drift vs.\ Spalling}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \begin{tabularx}{\textwidth}{l l Y l}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Bearing} & \textbf{PCA Onset vs.\ RMS} & \textbf{Onset Top Drivers \& Persistence Dropouts} & \textbf{First Bearing-Tone Attribution} \\
+    \midrule
+    \texttt{Bearing3\_1} & \texttt{\#465} vs.\ \texttt{\#2342} (+1877m) & $T^2$: Crest (43.6\%), 1X (27.8\%); $Q$: 2X (40.5\%), 1X (27.5\%); \textbf{125 dropouts} (\texttt{\#469+}) & \texttt{BPFO} at \textbf{\texttt{\#2393}} ($1{,}928\text{m}$ post-PCA; $51\text{m}$ post-RMS) \\
+    \texttt{Bearing3\_4} & \texttt{\#274} vs.\ \texttt{\#1418} (+1144m) & $T^2$: 2X (54.5\%), 1X (25.8\%); $Q$: Kurt.\ (40.1\%), HF RMS (24.8\%); \textbf{18 dropouts} & \texttt{BPFI} at \textbf{\texttt{\#1267}} ($993\text{m}$ post-PCA; $151\text{m}$ pre-RMS) \\
+    \texttt{Bearing2\_1} & \texttt{\#118} vs.\ \texttt{\#453} (+335m) & $T^2$: 2X (76.2\%), RMS (10.7\%); $Q$: 1X (68.0\%), RMS (18.7\%); \textbf{12 dropouts} (\texttt{\#141--\#152}) & \texttt{BPFI} flag at \textbf{\texttt{\#453}}; dom.\ \texttt{\#479} ($335\text{m}$ post-PCA) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Credibility audit comparing initial multivariate PCA onset against actual physical emergence of localized bearing fault frequencies in Layer 4.}
+  \label{tab:extreme}
+\end{table}
+
+These thousand-minute statistical leads do \textbf{not} reflect early localized spall harmonics in the envelope spectrum. All three initial trips reacted to \textbf{gradual \texttt{1X/2X} rotor-dynamic and kurtosis distribution shifts} away from the initial 15\% baseline cluster---corroborated on \texttt{Bearing3\_1} by $12 / 380$ ($3.16\%$) run-in baseline trips (\texttt{\#4--\#6} skewness/kurtosis; \texttt{\#24--\#32} RMS/HF RMS plateaus) and 125 post-onset dropouts before narrow-band bearing tones emerged at \texttt{\#2393}, \texttt{\#1267}, and \texttt{\#453}.
+
+\section{Non-ML Bottlenecks, Failure Modes \& Hybrid Grey-Box Bridge}
+
+Five engineering bottlenecks governed performance alongside the statistical model:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Cross-Asset Non-Transferability:} Single-bearing PCA triggered \textbf{$88.1\%$--$99.2\%$ out-of-sample FAR} across unseen bearings under identical speed/load, making per-asset calibration mandatory.
+  \item \textbf{Axis Orientation Asymmetry:} Vertical lagged Horizontal by $47\,\text{min}$ on \texttt{Bearing1\_1}, yet led by \textbf{$+12\text{m}$ to $+42\text{m}$} on \texttt{Bearing1\_5}, \texttt{2\_5}, \texttt{3\_3}, and \texttt{3\_5}. Dual-Axis OR captures the earlier axis while raising the nominal unseen family-wise raw FAR bound toward $1 - (1 - 0.01)^2 = 1.99\%$.
+  \item \textbf{Abrupt Fractures vs.\ Gradual Wear:} On abrupt failures (\texttt{Bearing2\_4}, 42m), $M = 3$ persistence lagged RMS by 3 min; steep transitions (\texttt{Bearing1\_2}, \texttt{Bearing2\_5}) offer minimal early warning.
+  \item \textbf{Late Broadband Masking \& HI Step Jitter:} All 3 retrospective dominant-fault misses (\texttt{Bearing2\_1}, \texttt{2\_4}, \texttt{3\_3}) flagged ground truth as secondary ($0/15$ complete misses) but were outranked by broadband noise. Post-baseline step monotonicity fell to $0.00$--$0.06$ on $1{,}500$--$2{,}538$ frame runs (mean $0.203$, despite median $\rho = -0.934$) due to EWMA noise and mid-run kurtosis dips.
+  \item \textbf{Fixed Calibration Split \& Constant-RPM Slip:} Using $0.15 N_{\text{total}}$ remains an offline convention, and static FFT lines lose precision under slip ($\sim 6\,\text{Hz}$ in \texttt{Bearing1\_5}). Measured single-core CPU inference (\texttt{causal\_auto} across 3 sub-bands) averaged \textbf{$20.26\,\text{ms/frame}$} ($186.73\,\text{s}$ for $9{,}216$ snapshots; $10.14$--$42.66\,\text{ms/frame}$), verifying real-time edge feasibility.
+\end{enumerate}
+
+\begin{callout}{Insights $\to$ Hybrid Grey-Box Bridge (Planned Future Architecture)}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textit{Cross-asset $88.1\%$--$99.2\%$ domain shift} $\to$ physics-informed simulated-to-experimental baseline normalization across mounting variations.
+  \item \textit{Linear PCA breakdown under variable regimes} $\to$ tachometer-free synchronous order tracking with regime-conditioned subspaces.
+  \item \textit{Uncalibrated HI jitter \& missing lifespan estimates} $\to$ state-space filtering coupling Paris--Erdogan fatigue propagation with observed $T^2/Q$/envelope trends for calibrated RUL.
+  \item \textit{Cold-start carrier ambiguity (\texttt{Bearing1\_4} tie)} $\to$ augmenting causal baseline sub-band ratios with spectral kurtosis / kurtogram weighting when contrast is weak.
+\end{itemize}
+\end{callout}
+
+\newpage
+\appendix
+\section{Technical Appendix}
+
+\subsection{Dataset, Rig \& Extended 15-Bearing Metrics}
+
+XJTU-SY (\texttt{LDK UER204} bearings: $n=8$, $d=7.92\,\text{mm}$, $D=34.55\,\text{mm}$, $\phi=0^\circ$, $2\times$ \texttt{PCB 352C33} accelerometers, \texttt{DT9837} DAQ at $25{,}600\,\text{Hz}$, $32{,}768$ samples/min) spans three regimes: Cond 1 ($2{,}100\,\text{RPM}$, $12\,\text{kN}$: $1\text{X}=35.0$, $\text{FTF}=13.49$, $\text{BPFO}=107.91$, $\text{BPFI}=172.09$, $\text{BSF}=72.33\,\text{Hz}$), Cond 2 ($2{,}250\,\text{RPM}$, $11\,\text{kN}$: $1\text{X}=37.5$, $\text{FTF}=14.45$, $\text{BPFO}=115.62$, $\text{BPFI}=184.38$, $\text{BSF}=77.50\,\text{Hz}$), and Cond 3 ($2{,}400\,\text{RPM}$, $10\,\text{kN}$: $1\text{X}=40.0$, $\text{FTF}=15.42$, $\text{BPFO}=123.32$, $\text{BPFI}=196.68$, $\text{BSF}=82.66\,\text{Hz}$).
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{l Y c c c c c}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Bearing} & \textbf{Dual-Axis OR Lead (Axis)} & \textbf{In-Sample FAR} & \textbf{OOS FAR} & \textbf{HI Mon.\ (Post)} & \textbf{Spearman $\rho$} & \textbf{5D Lead ($\Delta$ vs.\ 7D)} \\
+    \midrule
+    \texttt{Bearing1\_1} & 101m (Horiz.) & 0.0\% & 89.0\% & 0.34 & -0.978 & 99m (-2m) \\
+    \texttt{Bearing1\_2} & 127m (Both) & 0.0\% & 88.1\% & 0.30 & -0.873 & 127m (+0m) \\
+    \texttt{Bearing1\_3} & 127m (Horiz.) & 0.0\% & 88.2\% & 0.53 & -0.993 & 128m (+1m) \\
+    \texttt{Bearing1\_4} & 90m (Horiz.) & 0.0\% & 89.0\% & 0.04 & -0.932 & 82m (-8m) \\
+    \texttt{Bearing1\_5} & 41m (Vert.\ +12m) & 0.0\% & 90.4\% & 0.50 & -0.991 & 21m (-8m) \\
+    \texttt{Bearing2\_1} & 373m (Horiz.) & 0.0\% & 95.0\% & 0.10 & -0.837 & 266m (-107m) \\
+    \texttt{Bearing2\_2} & 123m (Horiz.) & 0.0\% & 96.2\% & 0.20 & -0.888 & 121m (-2m) \\
+    \texttt{Bearing2\_3} & 437m (Horiz.) & 0.0\% & 94.8\% & 0.06 & -0.940 & 408m (-29m) \\
+    \texttt{Bearing2\_4} & 29m (Both) & 0.0\% & 96.5\% & 0.65 & -0.985 & 29m (+0m) \\
+    \texttt{Bearing2\_5} & 237m (Vert.\ +21m) & 0.0\% & 95.7\% & 0.23 & -0.971 & 283m (+67m) \\
+    \texttt{Bearing3\_1} & 2073m (Horiz.) & 3.2\% & 98.8\% & 0.00 & -0.975 & 2138m (+65m) \\
+    \texttt{Bearing3\_2} & 2068m (Horiz.) & 0.0\% & 98.8\% & 0.03 & -0.934 & 1463m (-605m) \\
+    \texttt{Bearing3\_3} & 307m (Vert.\ +42m) & 0.0\% & 99.2\% & 0.00 & -0.900 & 189m (-76m) \\
+    \texttt{Bearing3\_4} & 1241m (Horiz.) & 0.0\% & 99.0\% & 0.03 & -0.755 & 1183m (-58m) \\
+    \texttt{Bearing3\_5} & 94m (Vert.\ +14m) & 0.0\% & 99.2\% & 0.03 & -0.929 & 81m (+1m) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Extended per-bearing metrics covering Dual-Axis OR, in-sample vs.\ cross-bearing OOS FAR, Layer 5 HI monotonicity/Spearman trend, and 5D (no \texttt{1X/2X}) sensitivity.}
+  \label{tab:extended15}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{l c c c c c c c c Y}
+    \toprule
+    \rowcolor{tableheader}
+    \textbf{Bearing} & \textbf{C} & \textbf{0--2k} & \textbf{2--4k} & \textbf{4--6k} & \textbf{6--8k} & \textbf{8--10k} & \textbf{10--12.8k} & \textbf{8--12.4k} & \textbf{Peak $>2\text{k}$} \\
+    \midrule
+    \texttt{Bearing1\_1} & C1 & 9.93x & 3.46x & 2.64x & 3.10x & 3.39x & \textbf{5.68x} & 4.93x & 10--12.8k \\
+    \texttt{Bearing1\_2} & C1 & 11.41x & 2.77x & 3.69x & 6.46x & 6.84x & \textbf{9.59x} & 8.75x & 10--12.8k \\
+    \texttt{Bearing1\_3} & C1 & 12.22x & \textbf{7.72x} & 3.21x & 4.92x & 4.86x & 6.50x & 6.12x & 2--4k \\
+    \texttt{Bearing1\_4} & C1 & 1.09x & 1.15x & 1.10x & 1.55x & 1.35x & \textbf{1.80x} & 1.47x & 10--12.8k \\
+    \texttt{Bearing1\_5} & C1 & 14.03x & \textbf{5.16x} & 2.07x & 4.60x & 2.80x & 4.54x & 2.98x & 2--4k \\
+    \texttt{Bearing2\_1} & C2 & 13.29x & \textbf{14.92x} & 10.58x & 12.33x & 11.92x & 9.07x & 11.46x & 2--4k \\
+    \texttt{Bearing2\_2} & C2 & 22.60x & \textbf{5.69x} & 4.82x & 4.07x & 3.55x & 4.58x & 3.99x & 2--4k \\
+    \texttt{Bearing2\_3} & C2 & 12.21x & 11.77x & 9.63x & \textbf{13.03x} & 8.91x & 7.15x & 8.42x & 6--8k \\
+    \texttt{Bearing2\_4} & C2 & 13.29x & \textbf{7.87x} & 7.04x & 6.14x & 5.54x & 5.81x & 5.73x & 2--4k \\
+    \texttt{Bearing2\_5} & C2 & 7.11x & 8.98x & \textbf{15.60x} & 8.89x & 6.26x & 6.65x & 6.26x & 4--6k \\
+    \texttt{Bearing3\_1} & C3 & 25.19x & \textbf{12.45x} & 3.88x & 6.20x & 5.93x & 8.12x & 7.77x & 2--4k \\
+    \texttt{Bearing3\_2} & C3 & 5.38x & 6.00x & \textbf{7.21x} & 4.24x & 2.06x & 1.86x & 2.05x & 4--6k \\
+    \texttt{Bearing3\_3} & C3 & 9.29x & 6.03x & 5.09x & \textbf{8.27x} & 5.71x & 4.66x & 5.56x & 6--8k \\
+    \texttt{Bearing3\_4} & C3 & 14.99x & \textbf{9.35x} & 8.19x & 6.20x & 4.89x & 5.84x & 5.01x & 2--4k \\
+    \texttt{Bearing3\_5} & C3 & 6.81x & 4.68x & \textbf{5.66x} & 4.02x & 3.58x & 4.10x & 3.78x & 4--6k \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Parseval sub-band RMS growth ratios (last 10 snapshots vs.\ 15\% healthy baseline) across all 15 XJTU-SY bearings (\texttt{carrier\_band\_3conditions.json}).}
+  \label{tab:subbands}
+\end{table}
+
+\subsection{Core Equations, Verification \& Hyperparameters}
+
+Coherent-gain Hann FFT amplitudes $Y_k = \frac{2}{\sum w_m}\lvert \operatorname{rfft}(\tilde{x}\odot w)_k\rvert$ yield Parseval high-frequency RMS $\text{RMS}_{\text{HF}} = \sqrt{0.5\sum Y_k^2}$. Exact additive contributions $\mathbf{e} = (\mathbf{I}-\mathbf{P}\mathbf{P}^T)\mathbf{z}_c \implies c_j^Q = e_j^2$ and $\mathbf{u} = \mathbf{P}\bm{\Lambda}^{-1/2}\mathbf{P}^T\mathbf{z}_c \implies c_j^{T^2} = u_j^2$ verified across all $123$ \texttt{Bearing1\_1} frames with max normalized sum error $2.842\times 10^{-14}$ ($T^2$) and $4.547\times 10^{-13}$ ($Q$). \texttt{pytest tests/test\_pipeline\_sanity.py} passed $6/6$ checks ($10.13\,\text{s}$), confirming zero fault-window overlap across $2{,}100/2{,}250/2{,}400\,\text{RPM}$. Key configuration (\texttt{edge\_pipeline/config.json}): $f_s=25{,}600\,\text{Hz}$, $\alpha=0.01$, variance threshold $0.90$, persistence $3$-of-$5$, clip limit $50.0\,\text{g}$, EWMA $\alpha=0.35$, decay $0.35$, fault growth threshold $3.0\times$, slip tolerance $\pm 2\%$ capped at $\pm 3.5\,\text{Hz}$.
+
+\subsection{Support (First-Principles Reference) \& Workspace Inventory}
+
+{\sloppy
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Hotelling's $T^2$ vs.\ Jackson--Mudholkar $Q$:} $T^2$ measures distance inside the retained $k$-dimensional normal correlation subspace (amplitude scaling along healthy directions), whereas $Q$ measures squared residual distance orthogonal to the subspace (breaking of learned healthy correlations).
+  \item \textbf{Hilbert Envelope Demodulation:} Bandpass filtering around resonance plus envelope magnitude $\lvert x_{\text{bp}}(t) + j\,\mathcal{H}\{x_{\text{bp}}(t)\} \rvert$ recovers impact repetition rates (\texttt{FTF}, \texttt{BPFO}, \texttt{BPFI}, \texttt{BSF}) buried inside carrier noise.
+  \item \textbf{Core Pipeline Modules:} \texttt{edge\_pipeline/config.json}, \texttt{sensor\_health.py}, \texttt{anomaly\_funnel.py}, \texttt{temporal\_persistence\_gate.py}, \texttt{kinematic\_dsp.py}, \texttt{health\_tracker.py}, \texttt{pipeline\_runner.py}.
+  \item \textbf{Verified Benchmarks \& Tests:} Results in \texttt{benchmarks/phase1\_results/} (\texttt{phase1\_summary.json}, \texttt{carrier\_band\_3conditions.json}), \texttt{benchmarks/v2\_results/} (\texttt{v2\_summary.json}), and \texttt{benchmarks/phase3\_results/} (\texttt{phase3\_15bearing\_summary.json}, \texttt{zero\_leakage\_comparison.json}); tests in \texttt{tests/test\_pipeline\_sanity.py} and \texttt{tests/verify\_pca\_contributions.py}.
+\end{itemize}
+}
+
+\begin{thebibliography}{9}
+  \bibitem{wang2020} B. Wang, Y. Lei, N. Li, and N. Li, ``A Hybrid Prognostics Approach for Estimating Remaining Useful Life of Rolling Element Bearings,'' \textit{IEEE Transactions on Reliability}, vol.~69, no.~1, pp.~401--412, 2020. DOI: \texttt{10.1109/TR.2018.2882682}.
+  \bibitem{hotelling1947} H. Hotelling, ``Multivariate Quality Control,'' in \textit{Techniques of Statistical Analysis}, McGraw-Hill, 1947.
+  \bibitem{jackson1979} J. E. Jackson and G. S. Mudholkar, ``Control Procedures for Residuals Associated with Principal Component Analysis,'' \textit{Technometrics}, vol.~21, no.~3, pp.~341--349, 1979.
+  \bibitem{randall2011} R. B. Randall and J. Antoni, ``Rolling element bearing diagnostics---A tutorial,'' \textit{Mechanical Systems and Signal Processing}, vol.~25, no.~2, pp.~485--520, 2011.
+\end{thebibliography}
+
+\end{document}
