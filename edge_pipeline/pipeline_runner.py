@@ -51,6 +51,7 @@ def compute_kinematic_frequencies(config: dict[str, Any]) -> dict[str, float]:
         rpm=float(config["rpm"]),
         bearing_geometry=config["bearing_geom"],
         resonance_band=config["resonance_band"],
+        band_mode=str(config.get("band_mode", "fixed")),
     )
     return {
         "1X": float(engine.harmonic_1x),
@@ -74,8 +75,9 @@ def get_condition_config(
     resonance_band: list[int] | None = None,
     machine_id: str | None = None,
     condition_key: str | None = None,
+    band_mode: str | None = None,
 ) -> dict[str, Any]:
-    """Return a copy of base_config updated for a specific operating condition or preset key."""
+    """Return a copy of base_config updated for a specific operating condition or band mode."""
     cfg = json.loads(json.dumps(base_config))
     if condition_key and condition_key in cfg.get("condition_presets", {}):
         preset = cfg["condition_presets"][condition_key]
@@ -87,6 +89,8 @@ def get_condition_config(
         cfg["resonance_band"] = [int(resonance_band[0]), int(resonance_band[1])]
     if machine_id is not None:
         cfg["machine_id"] = machine_id
+    if band_mode is not None:
+        cfg["band_mode"] = str(band_mode)
     return cfg
 
 
@@ -102,18 +106,21 @@ def train_baseline(
         raise ValueError("No signals provided for baseline training.")
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    band_mode = str(config.get("band_mode", "fixed"))
     health_gate = _build_sensor_gate(config)
     funnel = ScadaAnomalyFunnel(
         sample_rate=int(config["sample_rate"]),
         rpm=float(config["rpm"]),
         resonance_band=config["resonance_band"],
         model_path=str(MODEL_PATH),
+        band_mode=band_mode,
     )
     physics_engine = KinematicPhysicsEngine(
         sample_rate=int(config["sample_rate"]),
         rpm=float(config["rpm"]),
         bearing_geometry=config["bearing_geom"],
         resonance_band=config["resonance_band"],
+        band_mode=band_mode,
     )
 
     valid_signals: list[np.ndarray] = []
@@ -141,13 +148,16 @@ def train_baseline(
         "machine_id": config["machine_id"],
         "sample_rate": int(config["sample_rate"]),
         "rpm": float(config["rpm"]),
-        "resonance_band": list(config["resonance_band"]),
+        "band_mode": band_mode,
+        "resonance_band": list(funnel.resonance_band),
         "n_blocks": len(valid_signals),
         "rejected_blocks": [{"label": lbl, "reason": rsn} for lbl, rsn in rejected],
         "feature_names": FEATURE_NAMES,
         "baseline_mean": baseline_mean.tolist(),
         "baseline_std": baseline_std.tolist(),
         "baseline_band_medians": kin_medians,
+        "baseline_candidate_rms": physics_engine.baseline_candidate_rms,
+        "baseline_candidate_band_medians": physics_engine.baseline_candidate_band_medians,
         "pca_n_components": pca_summary["n_components"],
         "t2_limit": pca_summary["t2_limit"],
         "q_limit": pca_summary["q_limit"],
@@ -183,11 +193,13 @@ def run_inference(
     if not named_signals:
         raise ValueError("No signals provided for inference.")
 
+    band_mode = str(config.get("band_mode", "fixed"))
     funnel = ScadaAnomalyFunnel(
         sample_rate=int(config["sample_rate"]),
         rpm=float(config["rpm"]),
         resonance_band=config["resonance_band"],
         model_path=str(MODEL_PATH),
+        band_mode=band_mode,
     )
     funnel.load_baseline()
 
@@ -210,9 +222,14 @@ def run_inference(
         rpm=float(config["rpm"]),
         bearing_geometry=config["bearing_geom"],
         resonance_band=config["resonance_band"],
+        band_mode=band_mode,
     )
     if "baseline_band_medians" in baseline_meta:
         physics_engine.baseline_band_medians = baseline_meta["baseline_band_medians"]
+    if baseline_meta.get("baseline_candidate_rms") is not None:
+        physics_engine.baseline_candidate_rms = baseline_meta["baseline_candidate_rms"]
+    if baseline_meta.get("baseline_candidate_band_medians") is not None:
+        physics_engine.baseline_candidate_band_medians = baseline_meta["baseline_candidate_band_medians"]
 
     records: list[dict[str, Any]] = []
     valid_signals: dict[int, np.ndarray] = {}
@@ -251,6 +268,8 @@ def run_inference(
                     "growth_ratios": {},
                     "dominant_fault": "None",
                     "secondary_active_faults": [],
+                    "selected_resonance_band": None,
+                    "candidate_band_growths": {},
                     "features": {name: np.nan for name in FEATURE_NAMES},
                     "pct_change": {name: np.nan for name in FEATURE_NAMES},
                 }
@@ -278,11 +297,15 @@ def run_inference(
             growth_ratios = kin_detail["growth_ratios"]
             dominant_fault = kin_detail["dominant_fault"]
             secondary_faults = kin_detail["secondary_active_faults"]
+            selected_band = kin_detail.get("selected_resonance_band", list(physics_engine.resonance_band))
+            candidate_growths = kin_detail.get("candidate_band_growths", {})
         else:
             fault_flags = {}
             growth_ratios = {}
             dominant_fault = "None"
             secondary_faults = []
+            selected_band = None
+            candidate_growths = {}
 
         features_dict = {name: float(val) for name, val in zip(FEATURE_NAMES, feat_vec)}
         pct_change = {}
@@ -311,6 +334,8 @@ def run_inference(
                 "growth_ratios": growth_ratios,
                 "dominant_fault": dominant_fault,
                 "secondary_active_faults": secondary_faults,
+                "selected_resonance_band": selected_band,
+                "candidate_band_growths": candidate_growths,
                 "features": features_dict,
                 "pct_change": pct_change,
             }

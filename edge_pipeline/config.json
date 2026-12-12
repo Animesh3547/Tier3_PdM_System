@@ -1,6 +1,7 @@
 {
   "machine_id": "XJTU_SY_COND1_LDK_UER204",
   "sample_rate": 25600,
+  "band_mode": "fixed",
   "resonance_band": [8000, 12400],
   "persistence_threshold": 3,
   "sensor_clip_limit": 50.0,

@@ -1,0 +1,815 @@
+{
+  "summary": {
+    "total_snapshots": 9216,
+    "total_cpu_sec": 186.728,
+    "mean_ms_per_frame": 20.26,
+    "retro_dominant_matches": 12,
+    "zl_dominant_matches": 12,
+    "lead_delta_mean_min": -4.53,
+    "lead_delta_median_min": 0.0,
+    "lead_delta_min_min": -53,
+    "lead_delta_max_min": 8,
+    "zl_total_zero_sat_frames": 0,
+    "retro_mismatches": [
+      {
+        "bearing": "Bearing2_1",
+        "ground_truth": "Inner race",
+        "dominant": "Cage_Defect_FTF",
+        "secondary": [
+          "Outer_Race_BPFO",
+          "Inner_Race_BPFI",
+          "Rolling_Element_BSF"
+        ]
+      },
+      {
+        "bearing": "Bearing2_4",
+        "ground_truth": "Outer race",
+        "dominant": "Inner_Race_BPFI",
+        "secondary": [
+          "Outer_Race_BPFO",
+          "Cage_Defect_FTF",
+          "Rolling_Element_BSF"
+        ]
+      },
+      {
+        "bearing": "Bearing3_3",
+        "ground_truth": "Inner race",
+        "dominant": "Cage_Defect_FTF",
+        "secondary": [
+          "Outer_Race_BPFO",
+          "Inner_Race_BPFI",
+          "Rolling_Element_BSF",
+          "Misalignment_2X_RPM"
+        ]
+      }
+    ],
+    "zl_mismatches": [
+      {
+        "bearing": "Bearing1_4",
+        "ground_truth": "Cage",
+        "dominant": "Rolling_Element_BSF",
+        "secondary": [
+          "Inner_Race_BPFI",
+          "Cage_Defect_FTF"
+        ],
+        "selected_band": [
+          4000,
+          8000
+        ]
+      },
+      {
+        "bearing": "Bearing2_1",
+        "ground_truth": "Inner race",
+        "dominant": "Cage_Defect_FTF",
+        "secondary": [
+          "Outer_Race_BPFO",
+          "Inner_Race_BPFI",
+          "Rolling_Element_BSF"
+        ],
+        "selected_band": [
+          2000,
+          6000
+        ]
+      },
+      {
+        "bearing": "Bearing3_3",
+        "ground_truth": "Inner race",
+        "dominant": "Cage_Defect_FTF",
+        "secondary": [
+          "Outer_Race_BPFO",
+          "Inner_Race_BPFI",
+          "Rolling_Element_BSF",
+          "Misalignment_2X_RPM"
+        ],
+        "selected_band": [
+          4000,
+          8000
+        ]
+      }
+    ]
+  },
+  "bearings": [
+    {
+      "bearing": "Bearing1_1",
+      "folder": "35Hz12kN",
+      "condition_short": "Cond 1",
+      "rpm": 2100.0,
+      "ground_truth": "Outer race",
+      "n_total": 123,
+      "n_baseline": 18,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        8000,
+        12400
+      ],
+      "zl_selected_band_penult": [
+        8000,
+        12400
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 3.379,
+        "4000-8000": 3.105,
+        "8000-12400": 4.999
+      },
+      "retro_lead_min": 101,
+      "zl_first_alarm": 23,
+      "zl_lead_min": 100,
+      "lead_delta_min": -1,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 5.9,
+      "cpu_sec": 4.508,
+      "ms_per_frame": 36.65
+    },
+    {
+      "bearing": "Bearing1_2",
+      "folder": "35Hz12kN",
+      "condition_short": "Cond 1",
+      "rpm": 2100.0,
+      "ground_truth": "Outer race",
+      "n_total": 161,
+      "n_baseline": 24,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        8000,
+        12400
+      ],
+      "zl_selected_band_penult": [
+        8000,
+        12400
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 3.311,
+        "4000-8000": 5.47,
+        "8000-12400": 8.745
+      },
+      "retro_lead_min": 127,
+      "zl_first_alarm": 34,
+      "zl_lead_min": 127,
+      "lead_delta_min": 0,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 3.8,
+      "cpu_sec": 6.006,
+      "ms_per_frame": 37.31
+    },
+    {
+      "bearing": "Bearing1_3",
+      "folder": "35Hz12kN",
+      "condition_short": "Cond 1",
+      "rpm": 2100.0,
+      "ground_truth": "Outer race",
+      "n_total": 158,
+      "n_baseline": 23,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        8000,
+        12400
+      ],
+      "zl_selected_band_penult": [
+        8000,
+        12400
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 5.798,
+        "4000-8000": 4.182,
+        "8000-12400": 6.125
+      },
+      "retro_lead_min": 127,
+      "zl_first_alarm": 33,
+      "zl_lead_min": 125,
+      "lead_delta_min": -2,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 3.0,
+      "cpu_sec": 6.018,
+      "ms_per_frame": 38.09
+    },
+    {
+      "bearing": "Bearing1_4",
+      "folder": "35Hz12kN",
+      "condition_short": "Cond 1",
+      "rpm": 2100.0,
+      "ground_truth": "Cage",
+      "n_total": 122,
+      "n_baseline": 18,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        8000,
+        12400
+      ],
+      "zl_selected_band_penult": [
+        4000,
+        8000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 1.129,
+        "4000-8000": 1.488,
+        "8000-12400": 1.472
+      },
+      "retro_lead_min": 90,
+      "zl_first_alarm": 42,
+      "zl_lead_min": 80,
+      "lead_delta_min": -10,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Cage_Defect_FTF",
+      "retro_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Rolling_Element_BSF",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF"
+      ],
+      "zl_match": false,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 0.7,
+      "cpu_sec": 5.204,
+      "ms_per_frame": 42.66
+    },
+    {
+      "bearing": "Bearing1_5",
+      "folder": "35Hz12kN",
+      "condition_short": "Cond 1",
+      "rpm": 2100.0,
+      "ground_truth": "Inner + outer",
+      "n_total": 52,
+      "n_baseline": 8,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        8000,
+        12400
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 5.167,
+        "4000-8000": 4.418,
+        "8000-12400": 3.068
+      },
+      "retro_lead_min": 29,
+      "zl_first_alarm": 18,
+      "zl_lead_min": 34,
+      "lead_delta_min": 5,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 2.8,
+      "cpu_sec": 1.637,
+      "ms_per_frame": 31.48
+    },
+    {
+      "bearing": "Bearing2_1",
+      "folder": "37.5Hz11kN",
+      "condition_short": "Cond 2",
+      "rpm": 2250.0,
+      "ground_truth": "Inner race",
+      "n_total": 491,
+      "n_baseline": 73,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        4000,
+        8000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 18.609,
+        "4000-8000": 13.808,
+        "8000-12400": 12.598
+      },
+      "retro_lead_min": 373,
+      "zl_first_alarm": 119,
+      "zl_lead_min": 372,
+      "lead_delta_min": -1,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Cage_Defect_FTF",
+      "retro_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": false,
+      "zl_late_fault": "Cage_Defect_FTF",
+      "zl_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": false,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 2.8,
+      "cpu_sec": 18.804,
+      "ms_per_frame": 38.3
+    },
+    {
+      "bearing": "Bearing2_2",
+      "folder": "37.5Hz11kN",
+      "condition_short": "Cond 2",
+      "rpm": 2250.0,
+      "ground_truth": "Outer race",
+      "n_total": 161,
+      "n_baseline": 24,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        4000,
+        8000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 5.448,
+        "4000-8000": 4.458,
+        "8000-12400": 4.218
+      },
+      "retro_lead_min": 123,
+      "zl_first_alarm": 45,
+      "zl_lead_min": 116,
+      "lead_delta_min": -7,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Cage_Defect_FTF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 2.0,
+      "cpu_sec": 5.556,
+      "ms_per_frame": 34.51
+    },
+    {
+      "bearing": "Bearing2_3",
+      "folder": "37.5Hz11kN",
+      "condition_short": "Cond 2",
+      "rpm": 2250.0,
+      "ground_truth": "Cage",
+      "n_total": 533,
+      "n_baseline": 79,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        4000,
+        8000
+      ],
+      "zl_selected_band_penult": [
+        4000,
+        8000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 8.532,
+        "4000-8000": 9.216,
+        "8000-12400": 6.523
+      },
+      "retro_lead_min": 437,
+      "zl_first_alarm": 96,
+      "zl_lead_min": 437,
+      "lead_delta_min": 0,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Cage_Defect_FTF",
+      "retro_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Cage_Defect_FTF",
+      "zl_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 4.4,
+      "cpu_sec": 17.139,
+      "ms_per_frame": 32.16
+    },
+    {
+      "bearing": "Bearing2_4",
+      "folder": "37.5Hz11kN",
+      "condition_short": "Cond 2",
+      "rpm": 2250.0,
+      "ground_truth": "Outer race",
+      "n_total": 42,
+      "n_baseline": 8,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        4000,
+        8000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 7.008,
+        "4000-8000": 6.023,
+        "8000-12400": 5.317
+      },
+      "retro_lead_min": 29,
+      "zl_first_alarm": 12,
+      "zl_lead_min": 30,
+      "lead_delta_min": 1,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Inner_Race_BPFI",
+      "retro_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": false,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 4.0,
+      "cpu_sec": 1.319,
+      "ms_per_frame": 31.42
+    },
+    {
+      "bearing": "Bearing2_5",
+      "folder": "37.5Hz11kN",
+      "condition_short": "Cond 2",
+      "rpm": 2250.0,
+      "ground_truth": "Outer race",
+      "n_total": 339,
+      "n_baseline": 50,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        4000,
+        8000
+      ],
+      "zl_selected_band_penult": [
+        4000,
+        8000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 10.192,
+        "4000-8000": 10.533,
+        "8000-12400": 6.881
+      },
+      "retro_lead_min": 216,
+      "zl_first_alarm": 123,
+      "zl_lead_min": 216,
+      "lead_delta_min": 0,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 5.6,
+      "cpu_sec": 4.017,
+      "ms_per_frame": 11.85
+    },
+    {
+      "bearing": "Bearing3_1",
+      "folder": "40Hz10kN",
+      "condition_short": "Cond 3",
+      "rpm": 2400.0,
+      "ground_truth": "Outer race",
+      "n_total": 2538,
+      "n_baseline": 380,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        2000,
+        6000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 10.669,
+        "4000-8000": 5.755,
+        "8000-12400": 7.786
+      },
+      "retro_lead_min": 2073,
+      "zl_first_alarm": 518,
+      "zl_lead_min": 2020,
+      "lead_delta_min": -53,
+      "retro_in_sample_far_pct": 3.16,
+      "zl_in_sample_far_pct": 1.84,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 3.9,
+      "cpu_sec": 65.067,
+      "ms_per_frame": 25.64
+    },
+    {
+      "bearing": "Bearing3_2",
+      "folder": "40Hz10kN",
+      "condition_short": "Cond 3",
+      "rpm": 2400.0,
+      "ground_truth": "Inner, ball, cage, outer",
+      "n_total": 2496,
+      "n_baseline": 374,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        2000,
+        6000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 7.529,
+        "4000-8000": 5.147,
+        "8000-12400": 2.052
+      },
+      "retro_lead_min": 2068,
+      "zl_first_alarm": 436,
+      "zl_lead_min": 2060,
+      "lead_delta_min": -8,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Inner_Race_BPFI",
+      "retro_secondary_faults": [
+        "Outer_Race_BPFO"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Inner_Race_BPFI",
+      "zl_secondary_faults": [
+        "Outer_Race_BPFO"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 13.9,
+      "cpu_sec": 28.809,
+      "ms_per_frame": 11.54
+    },
+    {
+      "bearing": "Bearing3_3",
+      "folder": "40Hz10kN",
+      "condition_short": "Cond 3",
+      "rpm": 2400.0,
+      "ground_truth": "Inner race",
+      "n_total": 371,
+      "n_baseline": 55,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        2000,
+        6000
+      ],
+      "zl_selected_band_penult": [
+        4000,
+        8000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 5.464,
+        "4000-8000": 7.306,
+        "8000-12400": 5.537
+      },
+      "retro_lead_min": 265,
+      "zl_first_alarm": 106,
+      "zl_lead_min": 265,
+      "lead_delta_min": 0,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Cage_Defect_FTF",
+      "retro_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF",
+        "Misalignment_2X_RPM"
+      ],
+      "retro_match": false,
+      "zl_late_fault": "Cage_Defect_FTF",
+      "zl_secondary_faults": [
+        "Outer_Race_BPFO",
+        "Inner_Race_BPFI",
+        "Rolling_Element_BSF",
+        "Misalignment_2X_RPM"
+      ],
+      "zl_match": false,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 8.3,
+      "cpu_sec": 3.927,
+      "ms_per_frame": 10.58
+    },
+    {
+      "bearing": "Bearing3_4",
+      "folder": "40Hz10kN",
+      "condition_short": "Cond 3",
+      "rpm": 2400.0,
+      "ground_truth": "Inner race",
+      "n_total": 1515,
+      "n_baseline": 227,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        2000,
+        6000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 8.942,
+        "4000-8000": 7.15,
+        "8000-12400": 4.81
+      },
+      "retro_lead_min": 1241,
+      "zl_first_alarm": 274,
+      "zl_lead_min": 1241,
+      "lead_delta_min": 0,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Inner_Race_BPFI",
+      "retro_secondary_faults": [
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF",
+        "Unbalance_1X_RPM",
+        "Misalignment_2X_RPM"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Inner_Race_BPFI",
+      "zl_secondary_faults": [
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF",
+        "Unbalance_1X_RPM",
+        "Misalignment_2X_RPM"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 3.7,
+      "cpu_sec": 17.56,
+      "ms_per_frame": 11.59
+    },
+    {
+      "bearing": "Bearing3_5",
+      "folder": "40Hz10kN",
+      "condition_short": "Cond 3",
+      "rpm": 2400.0,
+      "ground_truth": "Outer race",
+      "n_total": 114,
+      "n_baseline": 17,
+      "l2_universal_band": [
+        2000,
+        12400
+      ],
+      "retro_band": [
+        2000,
+        6000
+      ],
+      "zl_selected_band_penult": [
+        2000,
+        6000
+      ],
+      "zl_candidate_band_growths_penult": {
+        "2000-6000": 4.848,
+        "4000-8000": 4.351,
+        "8000-12400": 3.802
+      },
+      "retro_lead_min": 80,
+      "zl_first_alarm": 26,
+      "zl_lead_min": 88,
+      "lead_delta_min": 8,
+      "retro_in_sample_far_pct": 0.0,
+      "zl_in_sample_far_pct": 0.0,
+      "retro_late_fault": "Outer_Race_BPFO",
+      "retro_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "retro_match": true,
+      "zl_late_fault": "Outer_Race_BPFO",
+      "zl_secondary_faults": [
+        "Inner_Race_BPFI",
+        "Cage_Defect_FTF",
+        "Rolling_Element_BSF"
+      ],
+      "zl_match": true,
+      "zl_hi_zero_sat_frames": 0,
+      "zl_final_hi_pct": 34.4,
+      "cpu_sec": 1.156,
+      "ms_per_frame": 10.14
+    }
+  ]
+}

@@ -11,6 +11,21 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 
+UNIVERSAL_HF_BAND = (2000, 12400)
+
+
+def resolve_universal_hf_band(sample_rate: int) -> list[int]:
+    """Return Nyquist-safe universal HF band ([2000, 12400] Hz at 25.6 kHz), clamped below 0.485 * fs."""
+    cap = max(2.0, 0.485 * float(sample_rate))
+    high = min(int(UNIVERSAL_HF_BAND[1]), int(cap))
+    low = int(UNIVERSAL_HF_BAND[0])
+    if low >= high:
+        low = max(1, int(0.20 * cap))
+    if low >= high:
+        low = max(1, high - 1)
+    return [low, high]
+
+
 def compute_pca_feature_contributions(
     z: np.ndarray,
     feature_names: list[str],
@@ -111,10 +126,17 @@ class ScadaAnomalyFunnel:
         alpha: float = 0.01,
         variance_threshold: float = 0.90,
         model_path: str = "models/pca_baseline.pkl",
+        band_mode: str = "fixed",
     ):
         self.fs = int(sample_rate)
         self.shaft_hz = float(rpm) / 60.0
-        self.resonance_band = list(resonance_band) if resonance_band else [1000, int(0.48 * self.fs)]
+        self.band_mode = str(band_mode)
+        if self.band_mode == "causal_auto":
+            self.resonance_band = resolve_universal_hf_band(self.fs)
+        elif self.band_mode == "fixed":
+            self.resonance_band = list(resonance_band) if resonance_band else [1000, int(0.48 * self.fs)]
+        else:
+            raise ValueError(f"Unsupported band_mode '{band_mode}'. Expected 'fixed' or 'causal_auto'.")
         self.alpha = float(alpha)
         self.variance_threshold = float(variance_threshold)
         self.model_path = model_path
@@ -250,6 +272,7 @@ class ScadaAnomalyFunnel:
             "q_limit": self.q_limit,
             "fs": self.fs,
             "shaft_hz": self.shaft_hz,
+            "band_mode": self.band_mode,
             "resonance_band": self.resonance_band,
             "alpha": self.alpha,
         }

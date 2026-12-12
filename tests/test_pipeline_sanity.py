@@ -134,3 +134,86 @@ def test_layer5_health_indicator_bounds_and_monotonicity():
         scores.append(hi)
     assert scores[0] == 100.0
     assert all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))
+
+
+def test_causal_auto_band_medians_and_strict_causality(monkeypatch):
+    cfg = pipeline_runner.get_condition_config(pipeline_runner.load_config(), band_mode="causal_auto")
+    fs = int(cfg["sample_rate"])
+    rng = np.random.default_rng(77)
+    t = np.arange(fs) / fs
+
+    # 8 healthy frames + 4 early fault frames (9.5 kHz burst) + 4 late frames (either 3 kHz or 9.5 kHz)
+    healthy = [(f"h_{i}.csv", rng.normal(0.0, 0.4, fs)) for i in range(8)]
+    burst_hi = 2.0 * np.sin(2 * np.pi * 9500.0 * t) * (1.0 + np.sin(2 * np.pi * 107.91 * t))
+    early_fault = [(f"e_{i}.csv", rng.normal(0.0, 0.4, fs) + burst_hi) for i in range(4)]
+
+    late_a = [(f"l_{i}.csv", rng.normal(0.0, 0.4, fs) + burst_hi) for i in range(4)]
+    burst_lo = 8.0 * np.sin(2 * np.pi * 3200.0 * t)
+    late_b = [(f"l_{i}.csv", rng.normal(0.0, 0.4, fs) + burst_lo) for i in range(4)]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        monkeypatch.setattr(pipeline_runner, "MODELS_DIR", tmp_p)
+        monkeypatch.setattr(pipeline_runner, "MODEL_PATH", tmp_p / "pca_baseline.pkl")
+        monkeypatch.setattr(pipeline_runner, "BASELINE_META_PATH", tmp_p / "baseline_meta.json")
+
+        meta_a = pipeline_runner.train_baseline(healthy, cfg)
+        assert meta_a["band_mode"] == "causal_auto"
+        assert meta_a["resonance_band"] == [2000, 12400]
+        assert set(meta_a["baseline_candidate_rms"].keys()) == {"2000-6000", "4000-8000", "8000-12400"}
+        assert set(meta_a["baseline_candidate_band_medians"].keys()) == {"2000-6000", "4000-8000", "8000-12400"}
+        for b_meds in meta_a["baseline_candidate_band_medians"].values():
+            assert all(np.isfinite(v) and v > 0.0 for v in b_meds.values())
+        # Band-matched medians differ across candidate bands
+        assert (
+            meta_a["baseline_candidate_band_medians"]["2000-6000"]["Outer_Race_BPFO"]
+            != meta_a["baseline_candidate_band_medians"]["8000-12400"]["Outer_Race_BPFO"]
+        )
+
+        res_a = pipeline_runner.run_inference(healthy + early_fault + late_a, cfg)
+
+        # Re-train and run with radically altered late frames -> baseline and early frames must be bit-identical
+        meta_b = pipeline_runner.train_baseline(healthy, cfg)
+        res_b = pipeline_runner.run_inference(healthy + early_fault + late_b, cfg)
+
+        assert meta_a["baseline_candidate_rms"] == meta_b["baseline_candidate_rms"]
+        assert meta_a["baseline_candidate_band_medians"] == meta_b["baseline_candidate_band_medians"]
+        for ra, rb in zip(res_a["records"][:12], res_b["records"][:12]):
+            assert ra["selected_resonance_band"] == rb["selected_resonance_band"]
+            assert ra["candidate_band_growths"] == rb["candidate_band_growths"]
+            assert np.isclose(ra["t2_norm"], rb["t2_norm"], atol=1e-12)
+            assert np.isclose(ra["q_norm"], rb["q_norm"], atol=1e-12)
+
+        # Confirmed early fault frame (index 11) should pick [8000, 12400]
+        assert res_a["records"][11]["is_confirmed"] is True
+        assert res_a["records"][11]["selected_resonance_band"] == [8000, 12400]
+
+
+def test_causal_auto_nyquist_clamping_low_sample_rate(monkeypatch):
+    rng = np.random.default_rng(99)
+    for fs in (10000, 4000):
+        cfg = pipeline_runner.get_condition_config(pipeline_runner.load_config(), band_mode="causal_auto")
+        cfg["sample_rate"] = fs
+        funnel = ScadaAnomalyFunnel(sample_rate=fs, rpm=cfg["rpm"], band_mode="causal_auto")
+        eng = KinematicPhysicsEngine(
+            sample_rate=fs,
+            rpm=cfg["rpm"],
+            bearing_geometry=cfg["bearing_geom"],
+            resonance_band=cfg["resonance_band"],
+            band_mode="causal_auto",
+        )
+        assert 0 < funnel.resonance_band[0] < funnel.resonance_band[1] <= int(0.485 * fs)
+        for lo, hi in eng.candidate_bands:
+            assert 0 < lo < hi <= int(0.485 * fs)
+
+        sigs = [(f"s_{i}.csv", rng.normal(0.0, 0.5, fs)) for i in range(6)]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            monkeypatch.setattr(pipeline_runner, "MODELS_DIR", tmp_p)
+            monkeypatch.setattr(pipeline_runner, "MODEL_PATH", tmp_p / "pca.pkl")
+            monkeypatch.setattr(pipeline_runner, "BASELINE_META_PATH", tmp_p / "meta.json")
+            meta = pipeline_runner.train_baseline(sigs, cfg)
+            res = pipeline_runner.run_inference(sigs, cfg)
+            assert meta["resonance_band"][1] <= int(0.485 * fs)
+            assert len(res["records"]) == 6
+
