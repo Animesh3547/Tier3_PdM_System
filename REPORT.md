@@ -1,6 +1,7 @@
 # 15-Bearing Condition Monitoring & Fault Attribution Evaluation (`Tier3_PdM_System`)
 
-**Author:** `Animesh3547` · **Affiliation:** `[Institution / Affiliation]` · **Date:** `2026-12-12`  
+**Author:** Animesh · **Affiliation:** B.Tech. Mechanical Engineering, Indian Institute of Information Technology, Design and Manufacturing (IIITDM) Kurnool  
+**Contact:** [asofficial3547@gmail.com](mailto:asofficial3547@gmail.com) · **Date:** `2026-12-12`  
 **Repository:** [https://github.com/Animesh3547/Tier3_PdM_System](https://github.com/Animesh3547/Tier3_PdM_System) (Branch: `exp/v2`)  
 **Evaluation Scope:** XJTU-SY Rolling Element Bearing Accelerated Life Dataset (`9,216` `1.28 s` snapshots across `15` bearings and `3` speed/load regimes) · **Hardware Target:** Single-Core CPU (`20.26 ms/frame` mean Causal Auto-Band inference)
 
@@ -37,13 +38,13 @@ Condition 1 (`35Hz12kN`) benchmarks exposed two concrete failure modes of simple
 ![Five-Layer Condition Monitoring Architecture](architecture_section3.png)
 *Figure 3: Three-band condition monitoring architecture separating static per-asset commissioning calibration (top), the conditional alarm and fault-attribution path (middle), and the continuous empirical Health Indicator branch (bottom). Arrow encoding: solid charcoal arrows = per-frame signal flow; dashed grey arrows = static per-asset commissioning parameters; dashed red arrow = integrity failure frame drop and persistence-buffer reset.*
 
-As shown in Figure 3, each `1.28 s` vibration block (`32,768` samples at `25,600 Hz`) passes Stage 1 signal-integrity screening—dropping corrupt blocks and resetting persistence memory—before Stage 2 standardizes 7D descriptors $[\text{RMS}, \text{Kurtosis}, \text{Crest Factor}, \text{Skewness}, \text{1X}, \text{2X}, \text{HF Band RMS}]^T$ against the per-asset commissioning baseline $(\boldsymbol{\mu}, \boldsymbol{\sigma})$. From Stage 2, the pipeline splits into a continuous EWMA Health Tracker ($\alpha = 0.35$, Stage 5) on every valid frame and a conditional Stage 3 persistence gate ($M = 3$ of $W = 5$, hysteresis clear $C_t \le 1$, optional Dual-Axis OR) that triggers Stage 4 Hilbert envelope attribution only on confirmed alarms. In Causal Auto-Band mode (`causal_auto`), Stage 2 monitors `[2000, 12400] Hz` while Stage 4 selects the candidate band (`[2–6]`, `[4–8]`, or `[8–12.4] kHz`) maximizing Parseval RMS growth relative to band-matched healthy medians:
+As shown in Figure 3, each `1.28 s` vibration block (`32,768` samples at `25,600 Hz`) passes Stage 1 signal-integrity screening—dropping corrupt blocks and resetting persistence memory—before Stage 2 standardizes 7D descriptors $[\text{RMS}, \text{Kurtosis}, \text{Crest Factor}, \text{Skewness}, \text{1X}, \text{2X}, \text{HF Band RMS}]^T$ against the per-asset commissioning baseline $(\boldsymbol{\mu}, \boldsymbol{\sigma})$. From Stage 2, the pipeline splits into a continuous EWMA Health Tracker ($\alpha = 0.35$, Stage 5) on every valid frame and a conditional Stage 3 persistence gate ($M = 3$ of $W = 5$, hysteresis clear $C_t \le 1$, optional Dual-Axis OR) that triggers Stage 4 Hilbert envelope attribution only on confirmed alarms. In Causal Auto-Band mode (`causal_auto`), Stage 2 monitors `[2000, 12400] Hz` while Stage 4 selects the candidate band (`[2–6]`, `[4–8]`, or `[8–12.4] kHz`) maximizing Hann-windowed band RMS growth relative to band-matched healthy medians:
 
 $$T^2 = \sum_{i=1}^{k} \frac{t_i^2}{\lambda_i} \le T^2_{\lim}, \qquad Q = \lVert \mathbf{z} - \mathbf{P}\mathbf{P}^T\mathbf{z} \rVert_2^2 \le Q_{\lim}, \qquad S = \sqrt{\frac{1}{2}\left[\left(\frac{T^2}{T^2_{\lim}}\right)^2 + \left(\frac{Q}{Q_{\lim}}\right)^2\right]}$$
 
 $$\Delta_{\text{win}}(f_0) = \min\!\left(\max(2.5\text{ Hz},\, 0.02 f_0),\; 3.5\text{ Hz},\; 0.45\,\Delta_{\text{nearest}}\right), \qquad \text{HI}(\tilde{S}) = \begin{cases} 100 - 10\tilde{S}, & \tilde{S} \le 1 \\ 90\tilde{S}^{-0.35}, & \tilde{S} > 1 \end{cases}$$
 
-Exact non-negative decomposition ($\sum_j c_j^{T^2} = T^2$ via CDC, $\sum_j c_j^Q = Q$ via $e_j^2$) isolates anomalous drivers [5], while the strictly positive $\text{HI}(\tilde{S}) = 90\tilde{S}^{-0.35}$ tail (evaluated via $\exp(-0.35\ln(1 + \tilde{S} - 1))$) prevents hard `0.0%` clipping without physical RUL calibration; verified Stage 1 thresholds and module-to-stage mappings are cataloged in Section 7.3.
+Exact non-negative decomposition ($\sum_j c_j^{T^2} = T^2$ via CDC, $\sum_j c_j^Q = Q$ via $e_j^2$) isolates anomalous drivers [5], while the strictly positive $\text{HI}(\tilde{S}) = 90\tilde{S}^{-0.35}$ tail prevents hard `0.0%` clipping without physical RUL calibration; verified Stage 1 thresholds and module-to-stage mappings are cataloged in Section 7.3.
 
 ### 3.1 Small-$n$ Covariance Stability & Model Selection Trade-Off
 
@@ -117,7 +118,7 @@ To isolate algorithmic performance from legacy scaling bugs, all Condition 1 det
 ### 4.3 Retrospective Offline Bands vs. Causal Auto-Band (No Carrier-Band Look-Ahead)
 
 Two distinct leakage boundaries separate offline benchmarking from live deployment:
-1. **Eliminated Carrier-Band Look-Ahead:** Condition presets (`[8000, 12400]`, `[4000, 8000]`, `[2000, 6000] Hz`) were derived offline from late-versus-healthy Parseval sub-band growth across Conditions 1–3 (`carrier_band_3conditions.json`) and therefore represent an **offline rig-characterization upper bound**. Causal Auto-Band mode (`band_mode="causal_auto"`) uses a fixed Nyquist-safe universal band (`[2000, 12400] Hz`) in Layer 2 and selects the Layer 4 carrier band causally per frame using strictly initial-baseline medians.
+1. **Eliminated Carrier-Band Look-Ahead:** Condition presets (`[8000, 12400]`, `[4000, 8000]`, `[2000, 6000] Hz`) were derived offline from late-versus-healthy Hann-windowed sub-band RMS growth across Conditions 1–3 (`carrier_band_3conditions.json`) and therefore represent an **offline rig-characterization upper bound**. Causal Auto-Band mode (`band_mode="causal_auto"`) uses a fixed Nyquist-safe universal band (`[2000, 12400] Hz`) in Stage 2 and selects the Stage 4 carrier band causally per frame using strictly initial-baseline medians.
 2. **Remaining Offline Split Convention:** Both modes split the calibration window as the first 15% of each run (`max(8, int(0.15 * N_total))`), which uses total run length retrospectively; field deployment replaces `0.15 * N_total` with a fixed commissioning duration (e.g., the first 20–30 minutes of verified healthy operation).
 
 | Bearing | Retro $\to$ Causal Band (`#N-1`) | Retro Lead | Causal Auto Lead ($\Delta$) | Retro Match | Causal Auto Match |
@@ -140,10 +141,10 @@ Two distinct leakage boundaries separate offline benchmarking from live deployme
 
 *\*Dominant label mismatched; ground-truth fault flagged as secondary active (`0 / 15` complete misses).*
 
-Overall agreement held at **12 / 15** exact dominant-fault matches in both modes (median lead delta **0.00 min**, mean **-4.53 min**, range **[-53, +8] min**). Causal Auto-Band mode reduced `Bearing3_1` baseline trips from `3.16%` to `1.84%` and resolved `Bearing2_4` from an inner-race mismatch (`BPFI`) to an outer-race match (`BPFO`) via `[2000, 6000] Hz`. Conversely, on `Bearing1_4`, near-identical weak Parseval growth in `[4000, 8000] Hz` (`1.488x`) versus `[8000, 12400] Hz` (`1.472x`) shifted causal band selection into `[4000, 8000] Hz`, swapping dominant attribution from `Cage_Defect_FTF` to `Rolling_Element_BSF` (`FTF` remained active as secondary) while widening the universal anomaly band from `[8000, 12400]` to `[2000, 12400] Hz` diluted cage-modulation SNR by `10 min` (`90m -> 80m`).
+Overall agreement held at **12 / 15** exact dominant-fault matches in both modes (median lead delta **0.00 min**, mean **-4.53 min**, range **[-53, +8] min**). Causal Auto-Band mode reduced `Bearing3_1` baseline trips from `3.16%` to `1.84%` and resolved `Bearing2_4` from an inner-race mismatch (`BPFI`) to an outer-race match (`BPFO`) via `[2000, 6000] Hz`. Conversely, on `Bearing1_4`, near-identical weak Hann-windowed band RMS growth in `[4000, 8000] Hz` (`1.488x`) versus `[8000, 12400] Hz` (`1.472x`) shifted causal band selection into `[4000, 8000] Hz`, swapping dominant attribution from `Cage_Defect_FTF` to `Rolling_Element_BSF` (`FTF` remained active as secondary) while widening the universal anomaly band from `[8000, 12400]` to `[2000, 12400] Hz` diluted cage-modulation SNR by `10 min` (`90m -> 80m`).
 
 <details>
-<summary>Full 3-Condition Parseval Sub-Band Growth Matrix (carrier_band_3conditions.json)</summary>
+<summary>Full 3-Condition Hann-Windowed Sub-Band RMS Growth Matrix (carrier_band_3conditions.json)</summary>
 
 | Bearing | Cond | `0–2k` | `2–4k` | `4–6k` | `6–8k` | `8–10k` | `10–12.8k` | `8–12.4k` | Top `>2k` 2 kHz Sub-Band |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -212,7 +213,7 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 
 ### Two-Tier Engineering Roadmap
 
-1. **Immediate Layer 4 Fix (Spectral Kurtosis Weighting):** Augment causal baseline Parseval sub-band growth with Fast Kurtogram / spectral kurtosis weighting [6] whenever sub-band energy contrast is weak, directly addressing `Bearing1_4`'s `1.488×` vs. `1.472×` tie between `[4000, 8000]` and `[8000, 12400] Hz`.
+1. **Immediate Stage 4 Fix (Spectral Kurtosis Weighting):** Augment causal baseline Hann-windowed sub-band RMS growth with Fast Kurtogram / spectral kurtosis weighting [6] whenever sub-band energy contrast is weak, directly addressing `Bearing1_4`'s `1.488×` vs. `1.472×` tie between `[4000, 8000]` and `[8000, 12400] Hz`.
 2. **Next Focused Research Direction (Cross-Asset & Multi-Regime Normalization):** Address the `88.1%–99.2%` cross-bearing out-of-sample FAR and shifting speed/load regimes via simulated-plus-experimental baseline normalization and regime-conditioned modeling; calibrated fatigue-law RUL estimation remains out of scope until cross-asset generalization is solved.
 
 ---
@@ -238,7 +239,7 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 <summary>7.2 Full Mathematical Formulations & Decomposition Proofs</summary>
 
 1. **Coherent-Gain Single-Sided FFT & Parseval HF RMS:** Given zero-mean block $\tilde{x}$ of length $N$ and Hann window $w$:
-   $$Y_k = \frac{2}{\sum_{m=0}^{N-1} w_m} \left\lvert \operatorname{rfft}(\tilde{x} \odot w)_k \right\rvert, \quad \text{RMS}_{\text{HF}} = \sqrt{\frac{1}{2} \sum_{f_k \in [f_{\text{lo}}, f_{\text{hi}}]} Y_k^2}$$
+   $$Y_k = \frac{2}{\sum_{m=0}^{N-1} w_m} \left\lvert \operatorname{rfft}(\tilde{x} \odot w)_k \right\rvert, \quad \mathrm{RMS}_{\mathrm{HF}} = \sqrt{\frac{1}{2} \sum_{f_k \in [f_{\mathrm{lo}},\, f_{\mathrm{hi}}]} Y_k^2}$$
    Because coherent-gain normalization ($\sum w_m$) preserves single-tone peak amplitudes rather than total window energy ($\sum w_m^2$), summing $\frac{1}{2} Y_k^2$ scales broadband RMS by $\sqrt{\text{ENBW}_{\text{Hann}}} = \sqrt{1.5} \approx 1.225\times$ relative to true window-energy-normalized Parseval RMS; PCA $z$-scoring and baseline-relative band growth ratios cancel this constant factor identically, leaving all experimental results unaffected.
 2. **Control Limits ($\alpha = 0.01$):** With $c_\alpha = \Phi^{-1}(0.99) \approx 2.3263$, residual eigenvalue sums $\theta_r = \sum_{j=k+1}^p \lambda_j^r$, and $h_0 = \operatorname{clip}\!\left(1 - \frac{2\theta_1\theta_3}{3\theta_2^2}, 0.05, 1.0\right)$:
    $$T^2_{\text{theo}} = \frac{k(n-1)(n+1)}{n(n-k)} F_{0.99; k, n-k}, \quad Q_{\text{theo}} = \theta_1 \left[1 + \frac{c_\alpha \sqrt{2\theta_2 h_0^2}}{\theta_1} + \frac{\theta_2 h_0(h_0 - 1)}{\theta_1^2}\right]^{1/h_0}$$
@@ -257,7 +258,7 @@ Five practical engineering bottlenecks governed performance just as strongly as 
 - **Stage 1 Signal Integrity Thresholds (`sensor_health.py`):** Empty / non-finite (`NaN`/`Inf` $\to$ `SENSOR_INVALID_OR_NAN`); flatline (`std < 10⁻⁶ g` $\to$ `SENSOR_DEAD_OR_UNGLUED` if `RMS < 0.01 g`, else `SENSOR_FLATLINE`); dead/unglued (`RMS < 0.01 g` $\to$ `SENSOR_DEAD_OR_UNGLUED`); clipping (`> 5%` of samples with `|x| >= 50.0 g` $\to$ `SENSOR_CLIPPING`); invalid blocks drop without scoring and trigger `persistence.reset()`.
 - **Key Parameters (`edge_pipeline/config.json`):** `sample_rate = 25600`, `alpha = 0.01`, `variance_threshold = 0.90`, `persistence_threshold = 3` (over `window_size = 5`), `sensor_min_std = 1e-6`, `sensor_min_rms = 0.01`, `sensor_clip_limit = 50.0`, `ewma_alpha = 0.35`, `decay_rate = 0.35`, `growth_threshold = 3.0`, `slip_tol_pct = 0.02`, `max_tol_hz = 3.5`.
 - **Verification Status:**
-  - `.\.venv\Scripts\python.exe -m pytest -v` $\to$ **`12 passed in 598.43s`** (`tests/test_pipeline_sanity.py` including `causal_auto` + Nyquist clamping checks, and `tests/test_dashboard_workflow.py`).
+  - `.\.venv\Scripts\python.exe -m pytest -v` $\to$ **`12 passed in 598.43s`** (`tests/test_pipeline_sanity.py` including `causal_auto` + Nyquist clamping unit checks, and `tests/test_dashboard_workflow.py` including end-to-end multi-bearing XJTU-SY and `AppTest` integration checks).
   - `.\.venv\Scripts\python.exe -B tests/verify_pca_contributions.py` $\to$ Tests 1–4 `PASSED` (`123` snapshots exact sum check, synthetic $+5\sigma$ injections, zero-deviation & full-rank guards, dashboard import regression).
 - **Reproduction Commands:**
   ```powershell

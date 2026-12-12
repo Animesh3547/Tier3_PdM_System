@@ -373,23 +373,7 @@ def main():
     plt.close(fig)
 
     # Visual 3: Complete 15-Bearing Summary Visual + Markdown Report
-    fig, ax = plt.subplots(figsize=(14, 6.2), constrained_layout=True)
-    b_names = [r["bearing"] for r in all_rows]
-    x = np.arange(len(b_names))
-    w = 0.27
-    ax.bar(x - w, [r["rms_lead_min"] for r in all_rows], width=w, color="#0284c7", label="Plain RMS (μ+3σ)")
-    ax.bar(x, [r["v3_h_lead_min"] for r in all_rows], width=w, color="#dc2626", label="V3 PCA+L3 (Horizontal)")
-    ax.bar(x + w, [r["v3_dual_lead_min"] for r in all_rows], width=w, color="#10b981", label="V3 PCA+L3 (Dual-Axis OR)")
-    ax.set_xticks(x)
-    ax.set_xticklabels(b_names, rotation=35, ha="right")
-    ax.set_ylabel("Confirmed Lead Time Before EOL (min)")
-    ax.set_title("Full 15-Bearing Detection Lead Time Across XJTU-SY Conditions 1, 2, and 3", fontweight="bold")
-    ax.axvline(4.5, color="#94a3b8", linestyle="--", linewidth=1)
-    ax.axvline(9.5, color="#94a3b8", linestyle="--", linewidth=1)
-    ax.grid(axis="y", alpha=0.25)
-    ax.legend()
-    fig.savefig(OUT_DIR / "summary_15bearings_leads.png", dpi=160)
-    plt.close(fig)
+    plot_summary_15bearings_leads(all_rows)
 
     # Markdown Report
     md = [
@@ -537,8 +521,39 @@ def replot_lifecycle_only() -> None:
     print(f"Regenerated {OUT_DIR / 'lifecycle_representative.png'}")
 
 
+def plot_summary_15bearings_leads(all_rows: list[dict]) -> None:
+    """Visual 3 (Figure 8): Complete 15-bearing lead-time summary across Conditions 1-3."""
+    fig, ax = plt.subplots(figsize=(14, 6.2), constrained_layout=True)
+    b_names = [r["bearing"] for r in all_rows]
+    x = np.arange(len(b_names))
+    w = 0.27
+    ax.bar(x - w, [r["rms_lead_min"] for r in all_rows], width=w, color="#0284c7", label="Plain RMS (μ+3σ)")
+    ax.bar(x, [r["v3_h_lead_min"] for r in all_rows], width=w, color="#dc2626", label="PCA + Persistence (Horizontal)")
+    ax.bar(x + w, [r["v3_dual_lead_min"] for r in all_rows], width=w, color="#10b981", label="PCA + Persistence (Dual-Axis OR)")
+    ax.set_xticks(x)
+    ax.set_xticklabels(b_names, rotation=35, ha="right")
+    ax.set_ylabel("Confirmed Lead Time Before EOL (min)")
+    ax.set_title("Full 15-Bearing Detection Lead Time Across XJTU-SY Conditions 1, 2, and 3", fontweight="bold")
+    ax.axvline(4.5, color="#94a3b8", linestyle="--", linewidth=1)
+    ax.axvline(9.5, color="#94a3b8", linestyle="--", linewidth=1)
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend()
+    fig.savefig(OUT_DIR / "summary_15bearings_leads.png", dpi=160)
+    plt.close(fig)
+
+
+def replot_summary_leads_only() -> None:
+    """Regenerate summary_15bearings_leads.png quickly from saved summary JSON."""
+    summary_path = OUT_DIR / "phase3_15bearing_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    plot_summary_15bearings_leads(summary["bearings"])
+    print(f"Regenerated {OUT_DIR / 'summary_15bearings_leads.png'}")
+
+
 if __name__ == "__main__":
     if "--replot-lifecycle" in sys.argv:
         replot_lifecycle_only()
+    elif "--replot-leads" in sys.argv:
+        replot_summary_leads_only()
     else:
         main()
